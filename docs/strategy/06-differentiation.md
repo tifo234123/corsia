@@ -89,3 +89,13 @@ S4 (compiled guidelines), S5 (calibration) and the shadow/monitoring pipeline ar
 5. **Shadow pipeline**: run bundles silently, judge-score them, show drift dashboards.
 6. **Synthetic data**: add outside letters (PDF and scans), radiology reports with follow-up recommendations, and copied notes with contradictions, so each signature capability has a demo story.
 7. **Mock-up**: add screens for Loop Closer, Omission Guard (a "left out" diff), the med reconciliation diff, the flow twin and the coding copilot, in the heavy-glass light and dark themes.
+
+## 9. Addendum: frontier-capabilities report (`research/02-frontier-capabilities.md`)
+
+This report arrived after the rest of the synthesis. It ranks ideas on impact × feasibility × exclusivity; Loop Closer comes top at 100/125, then med reconciliation, the contradiction radar and the pathway compiler at 80. It agrees with §2 and adds five points:
+
+- **Model licence risk (new, high).** MedGemma 2 is gated under Google's HAI-DEF terms. Those terms forbid uses that could make Google a device "manufacturer" and let Google restrict use remotely. **Every certified module must also be validated on a fallback base model** (Gemma 4 or another permissively licensed open model; counsel to confirm the licence). Add it to the agent bundle as a second validated model.
+- **The 26B server model takes no audio or waveforms.** Speech goes through MedASR or the on-device E4B model. For Italian, fine-tune an openly licensed ASR base: Canary-1b-v2 (CC-BY-4.0) or Voxtral (Apache 2.0).
+- **S4 framed for Italy:** compile the hospital's own **PDTA** (care pathways) as well as guidelines. Under Italy's medical liability law (Gelli-Bianco), provable adherence to a pathway may have medico-legal value; counsel to confirm.
+- **New R1 module: quality-indicator and registry abstractor.** Fills national outcome indicators (PNE) and registries from the chart, with linked evidence. An open LLM matched manual abstraction 90% of the time on a sepsis measure. Not a device, so it's quick revenue.
+- **Ward simulator inside the real Corsia interface:** scripted deteriorating synthetic patients, with a debrief scored against the compiled pathway rules.
