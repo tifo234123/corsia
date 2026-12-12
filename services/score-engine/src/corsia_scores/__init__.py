@@ -8,6 +8,8 @@ Calculations:
 - `egfr_ckd_epi_2021`  CKD-EPI 2021 race-free creatinine eGFR        -> corsia_scores.calcs.egfr_ckd_epi_2021
 - `kdigo_aki`          KDIGO 2012 AKI staging (creatinine + urine)   -> corsia_scores.calcs.kdigo_aki
 - `qsofa`              Sepsis-3 qSOFA                                -> corsia_scores.calcs.qsofa
+
+Every result supports a clinician's decision; none of them is a decision or a diagnosis by itself.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ from corsia_scores.calcs.egfr_ckd_epi_2021 import egfr_ckd_epi_2021
 from corsia_scores.calcs.kdigo_aki import kdigo_aki
 from corsia_scores.calcs.news2 import news2
 from corsia_scores.calcs.qsofa import qsofa
+from corsia_scores.units import creatinine_umol_l_to_mg_dl
 
 CALCS: dict[str, Callable[..., CalcRun]] = {
     "news2": news2,
@@ -44,6 +47,14 @@ def run(name: str, **inputs: Any) -> CalcRun:
 
 
 __all__ = [
-    "CALCS", "CalcRun", "canonical_json", "compute_run_id", "egfr_ckd_epi_2021", "kdigo_aki", "news2",
-    "qsofa", "run",
+    "CALCS",
+    "CalcRun",
+    "canonical_json",
+    "compute_run_id",
+    "creatinine_umol_l_to_mg_dl",
+    "egfr_ckd_epi_2021",
+    "kdigo_aki",
+    "news2",
+    "qsofa",
+    "run",
 ]

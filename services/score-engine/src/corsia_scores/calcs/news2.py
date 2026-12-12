@@ -4,7 +4,8 @@ Source: Royal College of Physicians. National Early Warning Score (NEWS) 2: Stan
 assessment of acute-illness severity in the NHS. Updated report of a working party. London: RCP,
 December 2017. Chart 1 (the NEWS2 scoring system) and Chart 2 (clinical response thresholds).
 
-Implementation version: 1.0.0
+Implementation version: 1.1.0 (1.0.0 scored a temperature between two hypothermia rows, e.g. 35.05,
+in the lower-risk row; see the temperature note below).
 
 Parameter bands (score in brackets):
   Respiration rate /min    <=8 (3) | 9-11 (1) | 12-20 (0) | 21-24 (2) | >=25 (3)
@@ -21,14 +22,24 @@ SpO2 scale 2 is only for patients with confirmed hypercapnic respiratory failure
 target range of 88-92 %, as decided by a clinician; the caller chooses the scale.
 
 Temperature is compared against the chart's one-decimal limits directly: a value between two chart
-rows (for example 38.04) falls into the higher-risk row, which never under-scores.
+rows falls into the higher-risk row, on both sides of normal, so it is never under-scored. For example
+38.04 scores 1 (row 38.1-39.0), 35.05 scores 3 (row <=35.0) and 36.05 scores 1 (row 35.1-36.0).
+
+The other parameters are banded on whole numbers and the calculation refuses fractional values. A
+caller holding a fractional reading (an averaged heart rate of 90.5, say) converts it with
+`scoring_integer`, which applies the same rule: it picks the neighbouring whole number in the
+higher-risk row.
 
 Clinical risk (RCP Chart 2): aggregate 0-4 low, but "low-medium" when any single parameter scores 3
 (the red score); 5-6 medium; 7 or more high.
+
+NEWS2 supports, and does not replace, clinical judgement: RCP 2020 guidance lets a competent clinician
+set an individual escalation threshold for a patient. The score itself never decides on care.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from typing import Any, Literal
 
@@ -45,7 +56,7 @@ from corsia_scores._base import (
 )
 
 NAME = "news2"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 CONSCIOUSNESS_LEVELS = ("A", "C", "V", "P", "U")
 
@@ -119,15 +130,42 @@ def score_consciousness(level: str) -> int:
 
 
 def score_temperature(t: float) -> int:
-    if t <= 35.0:
+    # Below normal the limits are "< next row's lower limit", above normal "<= row's upper limit", so a
+    # value between two one-decimal rows always lands in the higher-risk row.
+    if t < 35.1:
         return 3
-    if t <= 36.0:
+    if t < 36.1:
         return 1
     if t <= 38.0:
         return 0
     if t <= 39.0:
         return 1
     return 2
+
+
+# Whole-number parameters: the middle of the 0-point band. A fractional reading below it is rounded
+# down and one above it rounded up, so it lands in the higher-risk neighbouring row.
+_NORMAL_MIDPOINT = {"resp_rate": 16.0, "heart_rate": 70.5, "sys_bp": 165.0}
+
+
+def scoring_integer(param: str, value: float, *, spo2_scale: int = 1, on_oxygen: bool = False) -> int:
+    """The whole number to score a fractional NEWS2 reading with: the neighbour in the higher-risk row.
+
+    `param` is resp_rate, heart_rate, sys_bp or spo2. Whole numbers come back unchanged. For SpO2, lower is
+    worse on scale 1 and on scale 2 breathing air; on scale 2 on oxygen, values above the 88-92 % target
+    score too, so the midpoint 90 is used. Raises ValueError for an unknown parameter or a non-finite value.
+    """
+    if isinstance(value, bool) or not isinstance(value, int | float) or not math.isfinite(value):
+        raise ValueError(f"{param} must be a finite number, got {value!r}")
+    if float(value).is_integer():
+        return int(value)
+    if param == "spo2":
+        midpoint = 90.0 if spo2_scale == 2 and on_oxygen else math.inf
+    elif param in _NORMAL_MIDPOINT:
+        midpoint = _NORMAL_MIDPOINT[param]
+    else:
+        raise ValueError(f"no whole-number rule for {param!r}")
+    return math.floor(value) if value < midpoint else math.ceil(value)
 
 
 def risk_band(total: int, red_score: bool) -> str:

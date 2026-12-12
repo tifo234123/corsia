@@ -8,7 +8,10 @@ Implementation version: 1.0.0
 
 One point each for: respiratory rate >= 22 /min; systolic blood pressure <= 100 mmHg; altered
 mentation (GCS < 15). Positive when the score is >= 2. qSOFA is a prompt to look for organ
-dysfunction, not a diagnosis of sepsis.
+dysfunction, not a diagnosis of sepsis, and a negative qSOFA does not rule sepsis out.
+
+The inputs are whole numbers. The thresholds are plain inequalities, so a fractional reading converts
+exactly: respiratory rate rounds down (21.5 is not >= 22) and systolic BP rounds up (100.5 is not <= 100).
 """
 
 from __future__ import annotations
@@ -37,11 +40,7 @@ def qsofa(
         "sys_bp": req_int("sys_bp", sys_bp, 20, 300),
         "altered_mentation": req_bool("altered_mentation", altered_mentation),
     }
-    score = (
-        int(inputs["resp_rate"] >= 22)
-        + int(inputs["sys_bp"] <= 100)
-        + int(inputs["altered_mentation"])
-    )
+    score = int(inputs["resp_rate"] >= 22) + int(inputs["sys_bp"] <= 100) + int(inputs["altered_mentation"])
     output = {"score": score, "positive": score >= 2}
     return make_run(NAME, VERSION, inputs, output, input_refs)
 

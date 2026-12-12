@@ -2,16 +2,23 @@
 
 Turns the latest vitals into NEWS2 / qSOFA inputs, each tied to the exact resource version it came
 from, and says which inputs are missing rather than guessing them.
+
+Fractional readings are never rounded silently: NEWS2 uses the neighbouring whole number in the
+higher-risk row (corsia_scores.calcs.news2.scoring_integer), qSOFA the exact equivalent of its
+inequalities (RR rounded down, SBP rounded up), and the snapshot says a reading was not whole. When the
+latest readings were not all taken at the same time, the snapshot says so and names the oldest.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
 from corsia_schemas import SourceKind, SourceRef
+from corsia_scores.calcs.news2 import scoring_integer
 
 from corsia_agents.fhir import (
     EPOCH,
@@ -109,13 +116,18 @@ class VitalsSnapshot:
             return None
         r = self.readings
         spo2_scale = spo2_scale or self.spo2_scale
+        on_oxygen = bool(r["on_oxygen"].value) if "on_oxygen" in r else False
+
+        def whole(name: str) -> int:
+            return scoring_integer(name, r[name].value, spo2_scale=spo2_scale, on_oxygen=on_oxygen)
+
         return {
-            "resp_rate": int(round(r["resp_rate"].value)),
-            "spo2": int(round(r["spo2"].value)),
+            "resp_rate": whole("resp_rate"),
+            "spo2": whole("spo2"),
             "spo2_scale": spo2_scale,
-            "on_oxygen": bool(r["on_oxygen"].value) if "on_oxygen" in r else False,
-            "sys_bp": int(round(r["sys_bp"].value)),
-            "heart_rate": int(round(r["heart_rate"].value)),
+            "on_oxygen": on_oxygen,
+            "sys_bp": whole("sys_bp"),
+            "heart_rate": whole("heart_rate"),
             "consciousness": r["consciousness"].value,
             "temp_c": float(r["temp_c"].value),
         }
@@ -124,14 +136,29 @@ class VitalsSnapshot:
         r = self.readings
         if not {"resp_rate", "sys_bp", "consciousness"} <= r.keys():
             return None
+        # qSOFA's criteria are RR >= 22 and SBP <= 100: floor(RR) >= 22 and ceil(SBP) <= 100 are exactly
+        # equivalent for a fractional reading, so these conversions never change the result.
         return {
-            "resp_rate": int(round(r["resp_rate"].value)),
-            "sys_bp": int(round(r["sys_bp"].value)),
+            "resp_rate": math.floor(r["resp_rate"].value),
+            "sys_bp": math.ceil(r["sys_bp"].value),
             "altered_mentation": r["consciousness"].value != "A",
         }
 
 
 _UNITS = {"resp_rate": "/min", "heart_rate": "/min", "sys_bp": "mmHg", "spo2": "%", "temp_c": "Cel"}
+# Units (UCUM codes and common display strings, compared lower-case without spaces) that each NEWS2
+# parameter is scored in. Anything else is reported as not converted rather than scored.
+_ACCEPTED_UNITS = {
+    "resp_rate": frozenset(
+        {"/min", "1/min", "{breaths}/min", "breaths/min", "breath/min", "/minute", "breaths/minute"}
+    ),
+    "heart_rate": frozenset(
+        {"/min", "1/min", "{beats}/min", "beats/min", "beat/min", "/minute", "beats/minute", "bpm"}
+    ),
+    "sys_bp": frozenset({"mm[hg]", "mmhg"}),
+    "spo2": frozenset({"%"}),
+    "temp_c": frozenset({"cel", "°c", "degc"}),
+}
 _LABELS = {
     "resp_rate": "Respiratory rate",
     "heart_rate": "Heart rate",
@@ -200,6 +227,12 @@ def vitals_snapshot(observations: list[dict]) -> VitalsSnapshot:
             if name == "temp_c" and unit in ("[degF]", "degF", "°F"):
                 snap.missing.append(f"{label(name)} recorded in °F; not converted automatically")
                 continue
+            if unit and unit.replace(" ", "").lower() not in _ACCEPTED_UNITS[name]:
+                # e.g. SpO2 stored as a fraction (unit "1") would otherwise score 0 % -> 3 points.
+                snap.missing.append(f"{label(name)} recorded in {unit!r}; not converted automatically")
+                continue
+            if not unit:
+                snap.assumptions.append(f"{label(name)} has no unit recorded: read as {_UNITS[name]}")
             snap.readings[name] = Reading(label(name), value, unit or _UNITS[name], effective_time(res), res)
         else:
             snap.missing.append(label(name))
@@ -225,7 +258,38 @@ def vitals_snapshot(observations: list[dict]) -> VitalsSnapshot:
         snap.readings["on_oxygen"] = Reading(label("on_oxygen"), on, "", effective_time(res), res)
     else:
         snap.assumptions.append("No oxygen record: scored as breathing room air")
+    _note_fractional(snap)
+    _note_time_spread(snap)
     return snap
+
+
+_WHOLE_NUMBER_PARAMS = ("resp_rate", "spo2", "sys_bp", "heart_rate")
+
+
+def _note_fractional(snap: VitalsSnapshot) -> None:
+    for name in _WHOLE_NUMBER_PARAMS:
+        r = snap.readings.get(name)
+        if r is not None and isinstance(r.value, float) and not r.value.is_integer():
+            snap.assumptions.append(
+                f"{r.name} {r.text} is not a whole number: NEWS2 scores it as the neighbouring whole number "
+                "in the higher-risk row"
+            )
+
+
+def _note_time_spread(snap: VitalsSnapshot) -> None:
+    """Say when the readings combined into one score were not taken together (NEWS2 is one set)."""
+    used = [snap.readings[n] for n in (*NEWS2_PARAMS, "on_oxygen") if n in snap.readings]
+    undated = [r.name for r in used if r.when is None]
+    if undated:
+        snap.assumptions.append(f"No time recorded for: {', '.join(undated)}")
+    dated = [(r.when, r.name) for r in used if r.when is not None]
+    if len({when for when, _ in dated}) > 1:
+        oldest_at, oldest = min(dated)
+        hours = (max(dated)[0] - oldest_at).total_seconds() / 3600
+        snap.assumptions.append(
+            f"Readings were not all taken together: the oldest used, {oldest}, is from "
+            f"{oldest_at.isoformat()} ({fmt_num(round(hours, 1))} h before the newest)"
+        )
 
 
 def oxygen_text(snap: VitalsSnapshot) -> str:

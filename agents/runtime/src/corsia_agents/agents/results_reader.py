@@ -23,6 +23,7 @@ from corsia_schemas import (
     SourceKind,
     SourceRef,
 )
+from corsia_scores import creatinine_umol_l_to_mg_dl
 
 from corsia_agents.agents._base import bundle_version, guarded_explanation, try_draft
 from corsia_agents.fhir import (
@@ -44,6 +45,37 @@ from corsia_agents.llm import LLMClient
 from corsia_agents.prompts import RESULTS_EXPLAIN
 from corsia_agents.store import version_ref
 from corsia_agents.tools import ToolGateway
+
+
+def _unit_text(obs: dict) -> str:
+    q = obs.get("valueQuantity") or {}
+    return str(q.get("unit") or q.get("code") or "")
+
+
+def _units(obs: dict) -> set[str]:
+    q = obs.get("valueQuantity") or {}
+    return {
+        str(u).strip().lower().replace("µ", "u").replace("μ", "u")
+        for u in (q.get("unit"), q.get("code"))
+        if u
+    }
+
+
+def _is_umol_l(obs: dict) -> bool:
+    return "umol/l" in _units(obs)
+
+
+def _creatinine_mg_dl(obs: dict) -> float | None:
+    """Creatinine in mg/dL from a mg/dL or umol/L result (KDIGO factor 88.4); None for any other unit."""
+    value = obs_value(obs)
+    if value is None or not isinstance(value[0], float) or value[0] <= 0:
+        return None
+    units = _units(obs)
+    if "mg/dl" in units:
+        return value[0]
+    if "umol/l" in units:
+        return creatinine_umol_l_to_mg_dl(value[0])
+    return None
 
 
 @dataclass(frozen=True)
@@ -292,24 +324,37 @@ class ResultsReader:
         claims: list[Claim],
         missing: list[str],
     ) -> tuple[list, int | None]:
-        creat = next((g for code, g in groups.items() if code in LOINC_CREATININE), None)
+        # Every creatinine result, whichever accepted LOINC code it carries, newest first.
+        creat = sorted(
+            (o for group in groups.values() for o in group if all_codes(o) & set(LOINC_CREATININE)),
+            key=lambda o: effective_time(o) or EPOCH,
+            reverse=True,
+        )
         if not creat:
             missing.append("creatinine (renal function unknown)")
             return [], None
-        mgdl = [o for o in creat if (obs_value(o) or (None, ""))[1] == "mg/dL"]
-        if len(mgdl) != len(creat):
-            missing.append("creatinine values not in mg/dL were left out")
-        if not mgdl:
+        if _creatinine_mg_dl(creat[0]) is None:
+            # Never fall back to an older value in a known unit: it would be reported as the current one.
+            missing.append(
+                f"latest creatinine is in an unrecognised unit ({_unit_text(creat[0])!r}); "
+                "renal function not assessed"
+            )
             return [], None
-        latest = mgdl[0]
-        current = obs_value(latest)[0]  # type: ignore[index]
+        mg = {id(o): v for o in creat if (v := _creatinine_mg_dl(o)) is not None}
+        usable = [o for o in creat if id(o) in mg]
+        if len(usable) != len(creat):
+            missing.append("earlier creatinine values in unrecognised units were left out")
+        latest = usable[0]
+        current = mg[id(latest)]
+        converted = _is_umol_l(latest)
         latest_at = effective_time(latest)
         calcs: list = []
         stage: int | None = None
-        earlier = mgdl[1:]
+        earlier = usable[1:]
         if earlier:
-            baseline_obs = min(earlier, key=lambda o: obs_value(o)[0])  # type: ignore[index]
-            baseline = obs_value(baseline_obs)[0]  # type: ignore[index]
+            baseline_obs = min(earlier, key=lambda o: mg[id(o)])
+            baseline = mg[id(baseline_obs)]
+            converted = converted or _is_umol_l(baseline_obs)
             refs = [_ref(latest), _ref(baseline_obs)]
             window = [
                 o
@@ -318,8 +363,8 @@ class ResultsReader:
             ]
             rise_48h = None
             if window:
-                low_obs = min(window, key=lambda o: obs_value(o)[0])  # type: ignore[index]
-                rise_48h = round(current - obs_value(low_obs)[0], 2)  # type: ignore[index]
+                low_obs = min(window, key=lambda o: mg[id(o)])
+                rise_48h = round(current - mg[id(low_obs)], 4)
                 refs.append(_ref(low_obs))
             kdigo = gw.calc(
                 "kdigo_aki",
@@ -333,7 +378,8 @@ class ResultsReader:
             text = (
                 f"KDIGO AKI stage {stage}: creatinine {fmt_num(current)} mg/dL is "
                 f"{fmt_num(kdigo.output['ratio'])}x the baseline {fmt_num(baseline)} mg/dL"
-            )
+            ) + (" (converted from µmol/L)" if converted else "")
+            missing.extend(f"KDIGO AKI not assessed: {item}" for item in kdigo.output.get("not_assessed", []))
             claims.append(
                 Claim(
                     text=text,
@@ -360,10 +406,16 @@ class ResultsReader:
                 missing.append(f"eGFR not computed: {exc}")
             else:
                 calcs.append(egfr)
+                # CKD-EPI assumes a steady-state creatinine; say so, and say when AKI makes it unreliable.
+                caveat = (
+                    "not valid while creatinine is changing in acute kidney injury"
+                    if stage
+                    else "assumes stable creatinine"
+                )
                 claims.append(
                     Claim(
                         text=f"eGFR {fmt_num(egfr.output['egfr'])} mL/min/1.73m2 (CKD-EPI, creatinine "
-                        f"{fmt_num(current)} mg/dL)",
+                        f"{fmt_num(current)} mg/dL; {caveat})",
                         kind=ClaimKind.CALCULATION,
                         citations=[egfr.ref(), _ref(latest)],
                         confidence=Confidence.HIGH,

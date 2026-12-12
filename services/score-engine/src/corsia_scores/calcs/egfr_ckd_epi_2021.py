@@ -11,8 +11,11 @@ Implementation version: 1.0.0
     female: k = 0.7, a = -0.241        male: k = 0.9, a = -0.302
 
 Scr is serum creatinine in mg/dL (IDMS-traceable), age in years; result in mL/min/1.73 m2,
-rounded to one decimal place. Valid for adults (age >= 18) in steady state; it is not a measure of
-kidney function during acute kidney injury, which callers should state alongside the number.
+rounded to one decimal place. Creatinine in umol/L is converted first with
+`corsia_scores.creatinine_umol_l_to_mg_dl` (divide by 88.4). Valid for adults (age >= 18) in steady
+state; it is not a measure of kidney function during acute kidney injury, which callers must state
+alongside the number. The estimate informs, and does not replace, a clinician's judgement (e.g. before
+dosing a drug by kidney function).
 """
 
 from __future__ import annotations

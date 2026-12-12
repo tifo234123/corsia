@@ -43,3 +43,22 @@ def test_all_combinations(rr_hit, sbp_hit, mentation):
 def test_invalid_inputs(kwargs, message):
     with pytest.raises(ValueError, match=message):
         qsofa(**kwargs)
+
+
+# ---- Sepsis-3 (Singer et al., JAMA 2016, Box 4): RR >= 22/min, altered mentation, SBP <= 100 mmHg ---
+
+
+@pytest.mark.parametrize(
+    ("rr", "sbp", "mentation", "score", "positive"),
+    [
+        (22, 100, False, 2, True),  # both thresholds exactly: positive
+        (21, 101, True, 1, False),  # one step inside each threshold: only mentation
+        (22, 101, True, 2, True),
+        (21, 100, True, 2, True),
+        (21, 101, False, 0, False),
+        (22, 100, True, 3, True),
+    ],
+)
+def test_threshold_edges_and_positivity(rr, sbp, mentation, score, positive):
+    out = qsofa(resp_rate=rr, sys_bp=sbp, altered_mentation=mentation).output
+    assert out == {"score": score, "positive": positive}

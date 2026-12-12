@@ -11,7 +11,13 @@ from corsia_scores import CALCS, CalcRun, egfr_ckd_epi_2021, kdigo_aki, news2, q
 from pydantic import ValidationError
 
 NEWS2_INPUTS = dict(
-    resp_rate=26, spo2=91, spo2_scale=1, on_oxygen=False, sys_bp=98, heart_rate=118, consciousness="C",
+    resp_rate=26,
+    spo2=91,
+    spo2_scale=1,
+    on_oxygen=False,
+    sys_bp=98,
+    heart_rate=118,
+    consciousness="C",
     temp_c=38.9,
 )
 
@@ -19,26 +25,28 @@ NEWS2_INPUTS = dict(
 def test_run_id_format_and_hash():
     r = news2(**NEWS2_INPUTS)
     canonical = json.dumps(r.inputs, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    digest = hashlib.sha256(f"news2|1.0.0|{canonical}".encode()).hexdigest()[:16]
+    digest = hashlib.sha256(f"news2|1.1.0|{canonical}".encode()).hexdigest()[:16]
     assert r.run_id == f"calc:news2:{digest}"
     assert r.name == "news2"
-    assert r.version == "1.0.0"
+    assert r.version == "1.1.0"
 
 
 def test_run_id_is_stable_across_calls():
     assert news2(**NEWS2_INPUTS).run_id == news2(**NEWS2_INPUTS).run_id
     # Pinned value: a change here means the canonical form or the version changed.
-    assert news2(**NEWS2_INPUTS).run_id == "calc:news2:66d0b4471533ffdd"
+    assert news2(**NEWS2_INPUTS).run_id == "calc:news2:7c275ee4331dac5d"
 
 
 def test_run_id_is_independent_of_argument_order():
     forward = news2(**NEWS2_INPUTS)
     backward = news2(**dict(reversed(list(NEWS2_INPUTS.items()))))
     assert forward.run_id == backward.run_id
-    a = kdigo_aki(baseline_creatinine_mg_dl=1.0, current_creatinine_mg_dl=2.4,
-                  urine_ml_kg_h=0.4, urine_hours=8)
-    b = kdigo_aki(urine_hours=8, urine_ml_kg_h=0.4,
-                  current_creatinine_mg_dl=2.4, baseline_creatinine_mg_dl=1.0)
+    a = kdigo_aki(
+        baseline_creatinine_mg_dl=1.0, current_creatinine_mg_dl=2.4, urine_ml_kg_h=0.4, urine_hours=8
+    )
+    b = kdigo_aki(
+        urine_hours=8, urine_ml_kg_h=0.4, current_creatinine_mg_dl=2.4, baseline_creatinine_mg_dl=1.0
+    )
     assert a.run_id == b.run_id
 
 
@@ -74,7 +82,16 @@ def test_ref_for_each_calc():
     e = egfr_ckd_epi_2021(creatinine_mg_dl=2.4, age=74, sex="female").ref()
     assert e.label == "egfr_ckd_epi_2021 20.7 mL/min/1.73m2"
     k = kdigo_aki(baseline_creatinine_mg_dl=1.0, current_creatinine_mg_dl=2.4).ref()
-    assert k.label == "kdigo_aki stage 2 (2.4x baseline)"
+    assert k.label == "kdigo_aki stage 2 (2.4x baseline, some criteria not assessed)"
+    full = kdigo_aki(
+        baseline_creatinine_mg_dl=1.0,
+        current_creatinine_mg_dl=2.4,
+        rise_48h_mg_dl=0.8,
+        urine_ml_kg_h=0.6,
+        urine_hours=6,
+        on_rrt=False,
+    ).ref()
+    assert full.label == "kdigo_aki stage 2 (2.4x baseline)"
     q = qsofa(resp_rate=26, sys_bp=98, altered_mentation=True).ref()
     assert q.label == "qsofa 3/3 (positive)"
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from corsia_scores import kdigo_aki
+from corsia_scores import creatinine_umol_l_to_mg_dl, kdigo_aki
 from corsia_scores.calcs.kdigo_aki import (
     CRIT_ABS_4,
     CRIT_ANURIA,
@@ -15,6 +15,9 @@ from corsia_scores.calcs.kdigo_aki import (
     CRIT_UO_1,
     CRIT_UO_2,
     CRIT_UO_3,
+    NOT_ASSESSED_RISE_48H,
+    NOT_ASSESSED_RRT,
+    NOT_ASSESSED_URINE,
 )
 
 
@@ -25,7 +28,12 @@ def aki(**kw):
 
 
 def test_no_aki():
-    assert aki() == {"stage": 0, "criteria": [], "ratio": 1.0}
+    assert aki() == {
+        "stage": 0,
+        "criteria": [],
+        "ratio": 1.0,
+        "not_assessed": [NOT_ASSESSED_RISE_48H, NOT_ASSESSED_URINE, NOT_ASSESSED_RRT],
+    }
 
 
 @pytest.mark.parametrize(
@@ -137,8 +145,14 @@ def test_highest_stage_wins_across_criteria():
 
 
 def test_every_criterion_names_its_stage():
-    out = aki(baseline_creatinine_mg_dl=1.0, current_creatinine_mg_dl=4.5, rise_48h_mg_dl=1.0,
-              urine_ml_kg_h=0.0, urine_hours=30, on_rrt=True)
+    out = aki(
+        baseline_creatinine_mg_dl=1.0,
+        current_creatinine_mg_dl=4.5,
+        rise_48h_mg_dl=1.0,
+        urine_ml_kg_h=0.0,
+        urine_hours=30,
+        on_rrt=True,
+    )
     assert out["stage"] == 3
     assert all(c.startswith(("stage 1:", "stage 2:", "stage 3:")) for c in out["criteria"])
     assert set(out["criteria"]) == {CRIT_RATIO_3, CRIT_RISE_48H, CRIT_ABS_4, CRIT_RRT, CRIT_ANURIA, CRIT_UO_3}
@@ -146,7 +160,12 @@ def test_every_criterion_names_its_stage():
 
 def test_rossi_creatinine_1_0_to_2_4_is_stage_2():
     out = aki(baseline_creatinine_mg_dl=1.0, current_creatinine_mg_dl=2.4)
-    assert out == {"stage": 2, "criteria": [CRIT_RATIO_2], "ratio": 2.4}
+    assert out == {
+        "stage": 2,
+        "criteria": [CRIT_RATIO_2],
+        "ratio": 2.4,
+        "not_assessed": [NOT_ASSESSED_RISE_48H, NOT_ASSESSED_URINE, NOT_ASSESSED_RRT],
+    }
 
 
 def test_creatinine_fall_is_no_aki():
@@ -166,9 +185,154 @@ def test_creatinine_fall_is_no_aki():
         (dict(urine_ml_kg_h=0.4), "given together"),
         (dict(urine_hours=8), "given together"),
         (dict(on_rrt="yes"), "on_rrt"),
-        (dict(on_rrt=None), "on_rrt"),
     ],
 )
 def test_invalid_inputs(kwargs, message):
     with pytest.raises(ValueError, match=message):
         aki(**kwargs)
+
+
+# ---- KDIGO 2012 worked examples: Table 7 (diagnosis) and Table 10 (staging), chapter 2.4 ---------
+# Creatinine series in mg/dl (umol/l): baseline/reference, then the value staged and the change from the
+# value 48 h earlier where the table has one. Expected = "Max AKI stage" in Table 10.
+
+KDIGO_TABLE_10 = [
+    # case, reference, peak, rise within 48 h (None: no value 48 h before the peak), max stage
+    ("A", 1.0, 2.0, 2.0 - 1.3, 2),  # day 1 1.3 -> day 3 2.0
+    ("B", 1.0, 1.4, 1.4 - 1.1, 1),  # 1.4x only, but +0.3 in 48 h (criterion 2)
+    ("C", 0.4, 0.7, 0.7 - 0.5, 1),  # 1.75x (criterion 1); +0.2 in 48 h is not enough
+    ("D", 1.0, 1.5, None, 1),  # day 7 1.5 = 1.5x; day 3 is 4 days earlier
+    ("E", 1.0, 2.2, None, 2),  # day 7 2.2 = 2.2x
+    ("F", 1.0, 3.0, None, 3),  # reference is the lowest value (day 7); day 1 3.0 = 3.0x
+    ("G", 1.6, 2.2, 2.2 - 1.8, 1),  # "may be as mild as stage 1 if the baseline is the nadir on day 7"
+]
+
+
+@pytest.mark.parametrize(("case", "reference", "peak", "rise", "stage"), KDIGO_TABLE_10)
+def test_kdigo_table_10_worked_examples_mg_dl(case, reference, peak, rise, stage):
+    out = aki(baseline_creatinine_mg_dl=reference, current_creatinine_mg_dl=peak, rise_48h_mg_dl=rise)
+    assert out["stage"] == stage, case
+
+
+KDIGO_TABLE_10_SI = [
+    # the same cases in umol/l, as printed in the table
+    ("A", 88, 177, 177 - 115, 2),
+    ("B", 88, 124, 124 - 97, 1),
+    ("C", 35, 62, 62 - 44, 1),
+    ("D", 88, 133, None, 1),
+    ("E", 88, 195, None, 2),
+    ("F", 88, 265, None, 3),
+    ("G", 141, 195, 195 - 159, 1),
+]
+
+
+@pytest.mark.parametrize(("case", "reference", "peak", "rise", "stage"), KDIGO_TABLE_10_SI)
+def test_kdigo_table_10_worked_examples_umol_l(case, reference, peak, rise, stage):
+    out = aki(
+        baseline_creatinine_mg_dl=creatinine_umol_l_to_mg_dl(reference),
+        current_creatinine_mg_dl=creatinine_umol_l_to_mg_dl(peak),
+        rise_48h_mg_dl=None if rise is None else creatinine_umol_l_to_mg_dl(rise),
+    )
+    assert out["stage"] == stage, case
+
+
+@pytest.mark.parametrize(("umol_l", "fires"), [(353, False), (354, True)])
+def test_si_threshold_353_6_umol_l(umol_l, fires):
+    # KDIGO stage 3: SCr >= 4.0 mg/dl (>= 353.6 umol/l), with an acute rise first.
+    out = aki(
+        baseline_creatinine_mg_dl=creatinine_umol_l_to_mg_dl(300),
+        current_creatinine_mg_dl=creatinine_umol_l_to_mg_dl(umol_l),
+        rise_48h_mg_dl=creatinine_umol_l_to_mg_dl(50),
+    )
+    assert (CRIT_ABS_4 in out["criteria"]) is fires
+
+
+@pytest.mark.parametrize(("rise_umol_l", "fires"), [(26, False), (27, True)])
+def test_si_threshold_26_5_umol_l(rise_umol_l, fires):
+    # KDIGO: >= 0.3 mg/dl (>= 26.5 umol/l) within 48 h. Lab values in umol/l are whole numbers.
+    out = aki(
+        baseline_creatinine_mg_dl=creatinine_umol_l_to_mg_dl(100),
+        current_creatinine_mg_dl=creatinine_umol_l_to_mg_dl(100 + rise_umol_l),
+        rise_48h_mg_dl=creatinine_umol_l_to_mg_dl(rise_umol_l),
+    )
+    assert (CRIT_RISE_48H in out["criteria"]) is fires
+
+
+def test_umol_l_conversion_factor_is_88_4():
+    assert creatinine_umol_l_to_mg_dl(88.4) == 1.0
+    assert creatinine_umol_l_to_mg_dl(353.6) == pytest.approx(4.0, abs=1e-12)
+    for bad in (0, -5, float("nan"), float("inf"), "88", None, True):
+        with pytest.raises(ValueError):
+            creatinine_umol_l_to_mg_dl(bad)
+
+
+# ---- "stage 0" must say what could not be checked ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "not_assessed"),
+    [
+        (dict(), [NOT_ASSESSED_RISE_48H, NOT_ASSESSED_URINE, NOT_ASSESSED_RRT]),
+        (dict(rise_48h_mg_dl=0.1), [NOT_ASSESSED_URINE, NOT_ASSESSED_RRT]),
+        (dict(urine_ml_kg_h=0.8, urine_hours=12), [NOT_ASSESSED_RISE_48H, NOT_ASSESSED_RRT]),
+        (dict(on_rrt=False), [NOT_ASSESSED_RISE_48H, NOT_ASSESSED_URINE]),
+        (dict(rise_48h_mg_dl=0.1, urine_ml_kg_h=0.8, urine_hours=12, on_rrt=False), []),
+    ],
+)
+def test_not_assessed_lists_unchecked_criteria(kwargs, not_assessed):
+    out = aki(current_creatinine_mg_dl=1.1, **kwargs)
+    assert out["stage"] == 0
+    assert out["not_assessed"] == not_assessed
+
+
+def test_not_assessed_is_reported_even_when_staged():
+    out = aki(current_creatinine_mg_dl=2.4)
+    assert out["stage"] == 2
+    assert out["not_assessed"] == [NOT_ASSESSED_RISE_48H, NOT_ASSESSED_URINE, NOT_ASSESSED_RRT]
+
+
+def test_rrt_unknown_is_not_recorded_as_no_rrt():
+    unknown, no = (
+        kdigo_aki(baseline_creatinine_mg_dl=1.0, current_creatinine_mg_dl=1.0),
+        kdigo_aki(baseline_creatinine_mg_dl=1.0, current_creatinine_mg_dl=1.0, on_rrt=False),
+    )
+    assert unknown.inputs["on_rrt"] is None and no.inputs["on_rrt"] is False
+    assert unknown.run_id != no.run_id
+
+
+# ---- the ratio shown never crosses a threshold the stage did not ---------------------------------
+
+
+@pytest.mark.parametrize(
+    ("baseline", "current", "ratio", "stage"),
+    [
+        (2.0, 2.99, 1.49, 0),  # 1.495x: rounding would show 1.5 next to "stage 0"
+        (2.0, 3.99, 1.99, 1),  # 1.995x: rounding would show 2.0 next to "stage 1"
+        (1.0, 2.995, 2.99, 2),  # 2.995x: rounding would show 3.0 next to "stage 2"
+        (0.3, 0.45, 1.5, 1),  # exact 1.5x stays 1.5 despite binary floating point
+        (0.2, 0.6, 3.0, 3),
+        (1.0, 2.4, 2.4, 2),
+    ],
+)
+def test_ratio_is_truncated_not_rounded(baseline, current, ratio, stage):
+    out = aki(baseline_creatinine_mg_dl=baseline, current_creatinine_mg_dl=current)
+    assert out["ratio"] == ratio
+    assert out["stage"] == stage
+
+
+# ---- impossible combinations --------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("rise", [1.3, 2.0, -29.5])
+def test_rise_implying_impossible_earlier_value_is_refused(rise):
+    # current 1.3: a rise of 1.3 means the earlier value was 0.0 mg/dL; -29.5 means 30.8 mg/dL.
+    with pytest.raises(ValueError, match="earlier creatinine"):
+        aki(current_creatinine_mg_dl=1.3, rise_48h_mg_dl=rise)
+
+
+def test_rise_to_lowest_plausible_earlier_value_is_accepted():
+    assert aki(current_creatinine_mg_dl=1.3, rise_48h_mg_dl=1.2)["stage"] == 1
+
+
+def test_version_is_1_1_0():
+    assert kdigo_aki(baseline_creatinine_mg_dl=1.0, current_creatinine_mg_dl=1.0).version == "1.1.0"

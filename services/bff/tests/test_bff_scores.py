@@ -102,3 +102,42 @@ def test_ricci_uses_spo2_scale_2_and_oxygen(client):
     expected = expected_runs(RICCI)
     for p in series:
         assert p["total"] == expected[datetime.fromisoformat(p["at"])].output["total"]
+
+
+def test_fractional_vitals_take_the_higher_risk_row_and_are_reported():
+    # round() is half-to-even (20.5 -> 20, 0 points); the series must score 21 (2 points) and say so.
+    from corsia_agents.store import InMemoryFhirStore
+    from corsia_bff.chart import news2_series
+
+    when = "2026-12-11T08:00:00+01:00"
+    values = {"9279-1": 20.5, "59408-5": 97, "3151-8": 0, "8480-6": 128, "8867-4": 90.5, "8310-5": 37.0}
+    resources = [{"resourceType": "Patient", "id": "frac"}]
+    for code, value in values.items():
+        resources.append(
+            {
+                "resourceType": "Observation",
+                "id": f"frac-{code}",
+                "status": "final",
+                "code": {"coding": [{"system": "http://loinc.org", "code": code}]},
+                "subject": {"reference": "Patient/frac"},
+                "effectiveDateTime": when,
+                "valueQuantity": {"value": value, "unit": ""},
+            }
+        )
+    resources.append(
+        {
+            "resourceType": "Observation",
+            "id": "frac-acvpu",
+            "status": "final",
+            "code": {"coding": [{"system": "http://loinc.org", "code": "67775-7"}]},
+            "subject": {"reference": "Patient/frac"},
+            "effectiveDateTime": when,
+            "valueCodeableConcept": {"text": "A"},
+        }
+    )
+    point = news2_series(InMemoryFhirStore(resources), "frac")["latest"]
+    assert point["inputs"]["resp_rate"] == 21 and point["components"]["resp_rate"] == 2
+    assert point["inputs"]["heart_rate"] == 91 and point["components"]["heart_rate"] == 1
+    assert point["total"] == 3
+    assert "resp_rate 20.5 is not a whole number: scored as 21 (higher-risk row)" in point["assumptions"]
+    assert "heart_rate 90.5 is not a whole number: scored as 91 (higher-risk row)" in point["assumptions"]

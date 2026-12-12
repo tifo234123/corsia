@@ -7,7 +7,8 @@ female k=0.7 a=-0.241; male k=0.9 a=-0.302.
 from __future__ import annotations
 
 import pytest
-from corsia_scores import egfr_ckd_epi_2021
+from corsia_scores import creatinine_umol_l_to_mg_dl, egfr_ckd_epi_2021
+from corsia_scores.calcs.egfr_ckd_epi_2021 import egfr_value
 
 
 def egfr(scr, age, sex):
@@ -102,3 +103,48 @@ def test_integer_creatinine_normalised_to_float():
 def test_invalid_inputs(kwargs, message):
     with pytest.raises(ValueError, match=message):
         egfr_ckd_epi_2021(**kwargs)
+
+
+# ---- NKF published test cases ----------------------------------------------------------------------
+# National Kidney Foundation, "Example IT ticket: implement the 2021 CKD-EPI equation to calculate eGFR
+# from creatinine", table "Age, sex and creatinine combinations to use for testing" (results in whole
+# numbers, as NKF reports them). They exercise both sides of kappa for each sex at ages 18 and 90.
+
+NKF_TEST_CASES = [
+    (18, "male", 0.90, 127),
+    (18, "male", 0.91, 125),
+    (18, "female", 0.70, 128),
+    (18, "female", 0.71, 126),
+    (90, "male", 0.50, 97),
+    (90, "male", 1.50, 44),
+    (90, "female", 0.50, 89),
+    (90, "female", 1.50, 33),
+]
+
+
+@pytest.mark.parametrize(("age", "sex", "scr", "expected"), NKF_TEST_CASES)
+def test_nkf_published_test_cases(age, sex, scr, expected):
+    value = egfr_value(scr, age, sex)
+    assert round(value) == expected
+    assert egfr(scr, age, sex) == round(value, 1)
+
+
+@pytest.mark.parametrize("sex", ["female", "male"])
+def test_under_18_is_not_calculated(sex):
+    # NKF: "<18 ... do not calculate"; the 18th birthday is the first age calculated.
+    with pytest.raises(ValueError, match="adults only"):
+        egfr_ckd_epi_2021(creatinine_mg_dl=0.8, age=17, sex=sex)
+    assert egfr_ckd_epi_2021(creatinine_mg_dl=0.8, age=18, sex=sex).output["egfr"] > 0
+
+
+@pytest.mark.parametrize(("sex", "kappa"), [("female", 0.7), ("male", 0.9)])
+def test_curve_is_continuous_at_kappa(sex, kappa):
+    # Both branches give the same value at Scr = kappa (the two creatinine terms are 1).
+    below, at, above = (egfr_value(kappa + d, 50, sex) for d in (-1e-9, 0.0, 1e-9))
+    assert below == pytest.approx(at, rel=1e-8) and above == pytest.approx(at, rel=1e-8)
+
+
+def test_umol_l_input_via_conversion():
+    # 212 umol/L = 2.398 mg/dL; same patient as test_female_74_creatinine_2_4.
+    scr = creatinine_umol_l_to_mg_dl(212)
+    assert egfr(scr, 74, "female") == pytest.approx(20.7, abs=0.1)

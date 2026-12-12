@@ -26,12 +26,14 @@ from corsia_agents.fhir import (
     codes_of,
     display,
     effective_time,
+    fmt_num,
     human_name,
     obs_value,
     parse_ref,
 )
 from corsia_agents.store import FhirStore, version_ref
 from corsia_schemas import SourceKind, SourceRef
+from corsia_scores.calcs.news2 import scoring_integer
 
 BED_SYSTEM = "https://corsia.example/fhir/sid/bed"
 MRN_SYSTEM = "https://corsia.example/fhir/sid/mrn"
@@ -268,17 +270,32 @@ def news2_series(store: FhirStore, key: str) -> dict[str, Any]:
         refs = [
             SourceRef(kind=SourceKind.FHIR, ref=version_ref(o), label=display(o.get("code"))) for o in used
         ]
+        scale = _spo2_scale(g["spo2"])
+        # A fractional reading is scored as the neighbouring whole number in the higher-risk row (never
+        # Python's round(), which rounds half to even: 20.5 -> 20 but 21.5 -> 22) and the point says so.
+        fractional = [
+            p for p in ("resp_rate", "spo2", "sys_bp", "heart_rate") if not float(num[p][0]).is_integer()
+        ]
+        whole = {
+            p: scoring_integer(p, num[p][0], spo2_scale=scale, on_oxygen=on_oxygen)
+            for p in ("resp_rate", "spo2", "sys_bp", "heart_rate")
+        }
         inputs = {
-            "resp_rate": int(round(num["resp_rate"][0])),
-            "spo2": int(round(num["spo2"][0])),
-            "spo2_scale": _spo2_scale(g["spo2"]),
+            "resp_rate": whole["resp_rate"],
+            "spo2": whole["spo2"],
+            "spo2_scale": scale,
             "on_oxygen": on_oxygen,
-            "sys_bp": int(round(num["sys_bp"][0])),
-            "heart_rate": int(round(num["heart_rate"][0])),
+            "sys_bp": whole["sys_bp"],
+            "heart_rate": whole["heart_rate"],
             "consciousness": cons,
             "temp_c": float(num["temp_c"][0]),
         }
         run = corsia_scores.news2(**inputs, input_refs=refs)
+        assumptions = [] if "o2_flow" in g else ["no oxygen record at this time: scored as room air"]
+        assumptions += [
+            f"{p} {fmt_num(num[p][0])} is not a whole number: scored as {whole[p]} (higher-risk row)"
+            for p in fractional
+        ]
         points.append(
             {
                 "at": iso(when),
@@ -287,9 +304,7 @@ def news2_series(store: FhirStore, key: str) -> dict[str, Any]:
                 "red_score": run.output["red_score"],
                 "components": run.output["components"],
                 "inputs": run.inputs,
-                "assumptions": []
-                if "o2_flow" in g
-                else ["no oxygen record at this time: scored as room air"],
+                "assumptions": assumptions,
                 "calc": {"name": run.name, "version": run.version, "run_id": run.run_id},
                 "calc_ref": run.ref().model_dump(mode="json"),
                 "input_refs": [r.model_dump(mode="json") for r in run.input_refs],

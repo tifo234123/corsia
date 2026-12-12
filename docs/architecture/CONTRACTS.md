@@ -43,13 +43,17 @@ def news2(*, resp_rate: int, spo2: int, spo2_scale: Literal[1, 2] = 1, on_oxygen
     #          "sys_bp": int, "heart_rate": int, "consciousness": int, "temperature": int},
     #          "risk": "low" | "low-medium" | "medium" | "high", "red_score": bool}
     # RCP NEWS2 (2017) tables incl. SpO2 scale 2; red_score = any single parameter scoring 3;
-    # risk: 0-4 low (low-medium if red_score), 5-6 medium, >=7 high.
+    # risk: 0-4 low (low-medium if red_score), 5-6 medium, >=7 high. A temperature between two chart
+    # rows takes the higher-risk row; scoring_integer(param, value, ...) turns a fractional reading of a
+    # whole-number parameter into the neighbouring whole number in the higher-risk row (v1.1.0).
 def egfr_ckd_epi_2021(*, creatinine_mg_dl: float, age: int, sex: Literal["female", "male"],
                       input_refs=()) -> CalcRun     # output {"egfr": float (1 dp), "unit": "mL/min/1.73m2"}
 def kdigo_aki(*, baseline_creatinine_mg_dl: float, current_creatinine_mg_dl: float,
               rise_48h_mg_dl: float | None = None, urine_ml_kg_h: float | None = None,
-              urine_hours: float | None = None, on_rrt: bool = False, input_refs=()) -> CalcRun
-    # output {"stage": 0|1|2|3, "criteria": [str, ...], "ratio": float}
+              urine_hours: float | None = None, on_rrt: bool | None = None, input_refs=()) -> CalcRun
+    # output {"stage": 0|1|2|3, "criteria": [str, ...], "ratio": float (truncated to 2 dp),
+    #         "not_assessed": [str, ...]}  (v1.1.0; stage 0 with not_assessed is not "no AKI")
+def creatinine_umol_l_to_mg_dl(umol_l: float) -> float   # divide by 88.4 (KDIGO 2012 factor)
 def qsofa(*, resp_rate: int, sys_bp: int, altered_mentation: bool, input_refs=()) -> CalcRun
     # output {"score": int, "positive": bool}  (positive = score >= 2)
 CALCS: dict[str, Callable[..., CalcRun]]   # registry by name
