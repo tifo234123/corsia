@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install every workspace package that exists (editable)
+        run: |
+          uv venv
+          pkgs=""
+          for p in packages/schemas services/score-engine agents/runtime services/bff; do
+            [ -f "$p/pyproject.toml" ] && pkgs="$pkgs -e $p"
+          done
+          uv pip install $pkgs pytest ruff httpx
+      - name: Lint
+        run: uv run --no-sync ruff check .
+      - name: Test
+        run: |
+          dirs=""
+          for d in packages services agents; do [ -d "$d" ] && dirs="$dirs $d"; done
+          uv run --no-sync pytest $dirs
