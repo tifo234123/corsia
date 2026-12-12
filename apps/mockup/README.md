@@ -69,6 +69,8 @@ The view comes from the URL hash: `#summary`, `#patient`, `#ward`, `#labs`, `#ch
 | `hover=<chart id>` | Focuses a chart to show its tooltip. |
 | `ground=mist\|stripes\|text` | Replaces the backdrop with a test ground for checking legibility. |
 | `solid=1` | Reduce transparency. |
+| `ai=off` | Shows the "AI unavailable" state. Rules-based alerts (NEWS2) stay on. |
+| `how=1` | Opens the "How decisions work" panel. |
 | `runstep=<n>` | Agent at work: jump to step *n* (16 is the approval gate). |
 | `rdsel=<n>`, `rdhow=1`, `rdf=all\|you\|read` | Results reader: selected document, open "How it reads", queue filter. |
 

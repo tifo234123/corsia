@@ -20,7 +20,7 @@ Object.assign(I,{
 const RW=900,RH=580,GATE=16;
 const APPS={EHR:{name:'Ward Record 8.4',short:'Patient record'},RX:{name:'Pharmacy Orders 5.1',short:'Pharmacy'},BED:{name:'Outpatient Scheduler 3.0',short:'Scheduling'}};
 const appC=m=>(SYSTEMS.find(x=>x.m===m)||{c:'#666'}).c;
-const SRC=['Patient search in the patient record · MRN 512907','Discharge summary in the patient record · Dr. L. Ferri, 10 Dec 17:20','Current medicines in the pharmacy program · read today','Admission medicine list and stop note in the pharmacy program · 08 Dec','Wound clinic calendar in the scheduler · read today','Registered GP in the patient record banner'];
+const SRC=['Patient search in the patient record · MRN 512907','Discharge summary in the patient record · Dr. L. Ferri, 10 Dec 17:20','Current medicines in the pharmacy program · read today','Admission medicine list in the pharmacy program · 05 Dec','Wound clinic calendar in the scheduler · read today','Registered GP in the patient record banner'];
 const ct=(...n)=>n.map(x=>`<span class="cite" title="${esc(SRC[x-1])}">${x}</span>`).join(' ');
 const val=x=>typeof x==='function'?x():x;
 const lockG='<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>';
@@ -38,37 +38,35 @@ const STEPS=[
  {app:'EHR',plan:'Open S. Greco in the patient record',now:'Searching the patient record',
   ops:[{a:'app',v:'EHR'},{a:'type',k:'q',v:'GRECO'},{a:'click',t:'ehr-find',fx:s=>{s.ehrRes=true}},{a:'click',t:'ehr-row',fx:s=>{s.ehrSel=true}},
    {a:'read',t:'ehr-row',l:'read: GRECO, S. · MRN 512907 · bed 15 · confidence 0.99',p:'b'},{a:'click',t:'ehr-open',fx:s=>{s.ehr='patient';s.ehrTab='summary'}}],
-  did:'Opened S. Greco in the patient record',saw:()=>`1 match for “GRECO” on your wards: MRN 512907, Bed 15, admitted 08 Dec ${ct(1)}`,why:'Name, MRN and bed must match the request before anything else is read.',tag:'Rule'},
+  did:'Opened S. Greco in the patient record',saw:()=>`1 match for “GRECO” on your wards: MRN 512907, Bed 15, admitted 05 Dec ${ct(1)}`,why:'Name, MRN and bed must match the request before anything else is read.',tag:'Rule'},
  {app:'EHR',plan:'Open the discharge form',now:'Opening the Discharge tab',
   ops:[{a:'click',t:'ehr-tab-dis',fx:s=>{s.ehrTab='discharge'}},{a:'read',t:'ehr-dstat',l:'read: status draft · 4 fields empty',p:'b'}],
   did:'Opened the discharge form',saw:'Status draft. Summary written; medicines, follow-up and GP letter fields empty.',why:'These are the fields this run has to complete.'},
  {app:'EHR',plan:'Read the discharge summary',now:'Reading the discharge summary',
-  ops:[{a:'read',t:'ehr-sum',l:'read: cellulitis, left lower leg · improving · confidence 0.97'},{a:'read',t:'ehr-plan',l:'read: plan · 5 days cefalexin, wound check in 5 days · 0.96',p:'b'}],
-  did:'Read the discharge summary',saw:()=>`Cellulitis of the left lower leg, CRP 142 → 38 mg/L, afebrile 48 h. Plan: finish 5 days of cefalexin, wound check in 5 days, letter to GP ${ct(2)}`,why:'Sets what the prescription and the follow-up must contain.'},
+  ops:[{a:'read',t:'ehr-sum',l:'read: cellulitis, left lower leg · improving · confidence 0.97'},{a:'read',t:'ehr-plan',l:'read: plan · amoxicillin/clavulanic acid to 14/12, wound check in 5 days · 0.96',p:'b'}],
+  did:'Read the discharge summary',saw:()=>`Cellulitis of the left lower leg, CRP 142 → 38 mg/L, afebrile 48 h. Plan: finish amoxicillin/clavulanic acid on 14 Dec, wound check in 5 days, letter to GP ${ct(2)}`,why:'Sets what the prescription and the follow-up must contain.'},
  {app:'RX',plan:'Open S. Greco in the pharmacy program',now:'Switching to the pharmacy program',
-  ops:[{a:'app',v:'RX'},{a:'type',k:'rxmrn',v:'512907'},{a:'click',t:'rx-go',fx:s=>{s.rxPt=true;s.rxTab='current'}},{a:'read',t:'rx-ban',l:'read: GRECO, S. · DOB 03/04/1979 · matches the record',p:'b'}],
+  ops:[{a:'app',v:'RX'},{a:'type',k:'rxmrn',v:'512907'},{a:'click',t:'rx-go',fx:s=>{s.rxPt=true;s.rxTab='current'}},{a:'read',t:'rx-ban',l:'read: GRECO, S. · DOB 09/02/1968 · matches the record',p:'b'}],
   did:'Opened S. Greco in the pharmacy program',saw:()=>`Typed MRN 512907. Name and date of birth match the record ${ct(1)}`,why:'The pharmacy program has no link to the record, so the agent enters the MRN as a person would.',tag:'Rule'},
  {app:'RX',plan:'Read current medicines',now:'Reading the current medicines',
-  ops:[{a:'read',t:['rx-r1-m','rx-r1-f'],l:'read: Cefalexin 500 mg 4 times daily · to 14/12 · 0.99',p:'r'},{a:'read',t:['rx-r2-m','rx-r2-f'],l:'read: Metformin 1 g twice daily · confidence 0.98',p:'r'},
-   {a:'read',t:['rx-r3-m','rx-r3-f'],l:'read: Paracetamol 1 g as needed · confidence 0.98',p:'r'},{a:'read',t:['rx-r4-m','rx-r4-f'],l:'read: Enoxaparin · inpatient only · confidence 0.97',p:'r'}],
-  did:'Read 4 current medicines',saw:()=>`Cefalexin 500 mg 4 times daily to 14 Dec; metformin 1 g twice daily; paracetamol 1 g as needed; enoxaparin, inpatient only ${ct(3)}`,why:'The discharge prescription starts from what is active now. Enoxaparin ends at discharge.'},
+  ops:[{a:'read',t:['rx-r1-m','rx-r1-f'],l:'read: Amoxicillin/clavulanic acid 875/125 mg every 8 h · from 09/12 · 0.99',p:'r'}],
+  did:'Read the current medicines',saw:()=>`Amoxicillin/clavulanic acid 875/125 mg oral every 8 h since 9 Dec. No other active medicines ${ct(3)}`,why:'The discharge prescription starts from what is active now.'},
  {app:'RX',plan:'Read the admission medicine list',now:'Reading the admission medicine list',
-  ops:[{a:'click',t:'rx-tab-adm',fx:s=>{s.rxTab='adm'}},{a:'read',t:['rx-a1-m','rx-a1-n'],l:'read: Metformin 1 g twice daily · continued · 0.98'},{a:'read',t:['rx-a2-m','rx-a2-n'],l:'read: Ibuprofen 400 mg 3 times daily · stopped 08/12 · 0.97',p:'b'}],
-  did:'Read the admission medicine list',saw:()=>`Metformin 1 g twice daily, continued. Ibuprofen 400 mg 3 times daily, stopped 08 Dec: “may mask spreading infection” ${ct(4)}`,why:'Every home medicine must be continued or deliberately stopped on the letter.'},
+  ops:[{a:'click',t:'rx-tab-adm',fx:s=>{s.rxTab='adm'}},{a:'read',t:['rx-a1-m','rx-a1-n'],l:'read: no regular home medicines recorded · 0.97',p:'b'}],
+  did:'Read the admission medicine list',saw:()=>`No regular home medicines recorded on admission, 05 Dec ${ct(4)}`,why:'Every home medicine must be continued or deliberately stopped on the letter.'},
  {app:'RX',plan:'Reconcile against the admission list',now:'Comparing the two medicine lists',
-  ops:[{a:'read',t:['rx-a1-m','rx-a1-n'],k:'ok',l:'match: on the current list · continue'},{a:'read',t:['rx-a2-m','rx-a2-n'],k:'warn',l:'flag: stopped on admission · do not restart',p:'b'}],
-  did:'Flagged ibuprofen: stopped on admission, do not restart',saw:()=>`Ibuprofen is on the admission list but not on the current list ${ct(3,4)}`,why:'Left off the prescription and named as stopped, so the GP does not restart it. Lists compared by rule; the reason is quoted from the stop note.',tag:'Flag'},
+  ops:[{a:'read',t:['rx-a1-m','rx-a1-n'],k:'warn',l:'flag: empty home list · confirm with the patient',p:'b'}],
+  did:'Flagged for you: no home medicines on the admission list',saw:()=>`Nothing to continue or stop from home. An empty list can also mean nobody asked ${ct(3,4)}`,why:'The agent does not assume an empty list is complete. You confirm it with the patient before approving. Lists compared by rule.',tag:'Flag'},
  {app:'RX',plan:'Start a discharge prescription',now:'Starting a discharge prescription',
   ops:[{a:'click',t:'rx-new',fx:s=>{s.rxTab='dis'}},{a:'read',t:'rx-ref',l:'read: draft D-20431 · not sent',p:'b'}],
   did:'Started a discharge prescription',saw:'Empty form, reference D-20431, status draft.',why:'A draft can be saved without a signature. Sending it needs a prescriber.'},
- {app:'RX',plan:'Fill cefalexin to finish the course',now:'Typing line 1 of the prescription',
-  ops:[{a:'type',k:'d1m',v:'Cefalexin'},{a:'type',k:'d1d',v:'500 mg'},{a:'type',k:'d1r',v:'Oral'},{a:'type',k:'d1f',v:'4 times daily'},{a:'type',k:'d1u',v:'4 days, to 14/12'}],
-  did:'Filled cefalexin 500 mg 4 times daily for 4 days',saw:()=>`Course started 10 Dec; the plan says 5 days ${ct(2,3)}`,why:'4 more days completes the 5-day course on 14 Dec.'},
- {app:'RX',plan:'Fill metformin, paracetamol; save draft',now:'Typing lines 2 and 3, then saving the draft',
-  ops:[{a:'type',k:'d2m',v:'Metformin'},{a:'type',k:'d2d',v:'1 g'},{a:'type',k:'d2r',v:'Oral'},{a:'type',k:'d2f',v:'Twice daily'},{a:'type',k:'d2u',v:'Continue'},
-   {a:'type',k:'d3m',v:'Paracetamol'},{a:'type',k:'d3d',v:'1 g'},{a:'type',k:'d3r',v:'Oral'},{a:'type',k:'d3f',v:'Up to 4 times daily, as needed'},{a:'type',k:'d3u',v:'Max 4 g in 24 h'},
-   {a:'read',t:['f-d3d','f-d3f'],k:'ok',l:'dose rule: max 4 g a day at 68 kg · within limit',p:'b'},{a:'click',t:'rx-save',fx:s=>{s.rxSaved=true}}],
-  did:'Filled metformin and paracetamol, saved the draft',saw:()=>`Paracetamol 1 g up to 4 times daily at 68 kg: within the 4 g daily limit ${ct(3)}`,why:'Metformin continues unchanged. The draft is saved, not sent to pharmacy.',tag:'Rule'},
+ {app:'RX',plan:'Fill the antibiotic to finish the course',now:'Typing line 1 of the prescription',
+  ops:[{a:'type',k:'d1m',v:'Amoxicillin/clavulanic acid'},{a:'type',k:'d1d',v:'875/125 mg'},{a:'type',k:'d1r',v:'Oral'},{a:'type',k:'d1f',v:'Every 8 hours'},{a:'type',k:'d1u',v:'3 days, to 14/12'}],
+  did:'Filled amoxicillin/clavulanic acid 875/125 mg every 8 h to 14 Dec',saw:()=>`Oral since 9 Dec; the plan says finish on 14 Dec ${ct(2,3)}`,why:'Copied from the plan and the current order. The course length is a prescriber decision: you confirm it at the gate.'},
+ {app:'RX',plan:'Check the dose; save the draft',now:'Checking the dose, then saving the draft',
+  ops:[{a:'read',t:['f-d1d','f-d1f'],k:'ok',l:'dose rule: 875/125 mg every 8 h · adult table · no allergy recorded',p:'b'},
+   {a:'read',t:'rx-egfr',k:'warn',l:'kidney check could not be done: no creatinine in 48 h',p:'b'},{a:'click',t:'rx-save',fx:s=>{s.rxSaved=true}}],
+  did:'Checked the dose and saved the draft',saw:()=>`875/125 mg every 8 h is within the adult dose table and no allergy is recorded. The kidney-dose check could not be done: no creatinine in the last 48 h ${ct(3)}`,why:'Said as “could not be checked”, not “normal kidney function”. Whether a creatinine is needed before discharge is your decision. The draft is saved, not sent to pharmacy.',tag:'Rule'},
  {app:'BED',plan:'Open the wound clinic calendar',now:'Switching to the outpatient scheduler',
   ops:[{a:'app',v:'BED'},{a:'type',k:'bmrn',v:'512907'},{a:'click',t:'bed-go',fx:s=>{s.bedPt=true}},{a:'click',t:'bed-clinic',fx:s=>{s.bedDd=true}},
    {a:'click',t:'bed-dd-wound',fx:s=>{s.bedDd=false;s.bedClinic='Wound check · nurse-led';s.bedGrid=true}}],
@@ -84,8 +82,8 @@ const STEPS=[
   ops:[{a:'click',t:()=>sk(slot().d,slot().i),fx:s=>{s.bedSel=true}},{a:'type',k:'breason',v:'Wound check, cellulitis left leg'},{a:'read',t:'bed-bstat',l:'read: not saved',p:'b'}],
   did:()=>`Selected ${slot().lab}, not booked yet`,saw:'Room W2, 20 minutes, status not saved.',why:'The booking is made only when you approve. If the slot goes in the meantime, the agent offers the next free one.'},
  {app:'EHR',plan:'Fill the record’s discharge form',now:'Typing into the discharge form',
-  ops:[{a:'app',v:'EHR'},{a:'type',k:'rxref',v:'D-20431 · 3 medicines (draft)'},{a:'type',k:'stopped',v:'Ibuprofen 400 mg: stopped 08/12, do not restart'},{a:'type',k:'fu',v:()=>`Wound clinic W2 · ${slot().sh}`}],
-  did:'Copied medicines and follow-up into the discharge form',saw:()=>`3 medicines in draft D-20431; ibuprofen stopped; ${slot().lab} ${ct(3,4,5)}`,why:'Submit in the record releases the linked prescription and booking together.'},
+  ops:[{a:'app',v:'EHR'},{a:'type',k:'rxref',v:'D-20431 · 1 medicine (draft)'},{a:'type',k:'stopped',v:'None: no home medicines recorded (confirm with the patient)'},{a:'type',k:'fu',v:()=>`Wound clinic W2 · ${slot().sh}`}],
+  did:'Copied medicines and follow-up into the discharge form',saw:()=>`1 medicine in draft D-20431; no home medicines to stop; ${slot().lab} ${ct(3,4,5)}`,why:'Submit in the record releases the linked prescription and booking together.'},
  {app:'EHR',plan:'Fill the GP letter recipient',now:'Looking up the GP',
   ops:[{a:'read',t:'ehr-gp',l:'read: registered GP · Dr. E. Marchetti · 0.99',p:'b'},{a:'type',k:'gp',v:'Marchetti'},{a:'fx',fx:s=>{s.gpDd=true}},
    {a:'click',t:'ehr-gp-o1',fx:s=>{if(edits.gp===undefined)s.f.gp='Dr. E. Marchetti · Borgo Nuovo';s.gpDd=false}}],
@@ -172,18 +170,18 @@ function ehrHtml(){
   body=`<div class="run-pad"><fieldset class="run-fs"><legend>Find patient</legend><div class="run-row"><label>Name or MRN</label><span style="width:230px">${F('q')}</span>${LB('ehr-find','Search',GL.find)}${TSP}<label>Ward</label><span style="width:200px">${DD('IM2 · Internal Medicine 2')}</span></div></fieldset>
   <table class="run-grid" style="margin-top:10px"><colgroup><col style="width:22%"><col style="width:12%"><col style="width:15%"><col style="width:14%"><col style="width:15%"><col></colgroup>
   <thead><tr><th>Name</th><th>MRN</th><th>Date of birth</th><th>Ward / bed</th><th>Admitted</th><th>Consultant</th></tr></thead>
-  <tbody>${S.ehrRes?`<tr class="${S.ehrSel?'sel':''}" data-run-t="ehr-row"><td>GRECO, S.</td><td>512907</td><td>03/04/1979</td><td>IM2 / 15</td><td>08/12/2026</td><td>FERRI L</td></tr>`:'<tr><td colspan="6" class="run-mut">Enter a name or MRN and press Search.</td></tr>'}${fill(9,6)}</tbody></table>
+  <tbody>${S.ehrRes?`<tr class="${S.ehrSel?'sel':''}" data-run-t="ehr-row"><td>GRECO, S.</td><td>512907</td><td>09/02/1968</td><td>IM2 / 15</td><td>05/12/2026</td><td>FERRI L</td></tr>`:'<tr><td colspan="6" class="run-mut">Enter a name or MRN and press Search.</td></tr>'}${fill(9,6)}</tbody></table>
   <div class="run-brow"><span class="run-mut">${S.ehrRes?'1 patient found · search limited to your wards':'Search is limited to your wards'}</span>${TSP}${LB('ehr-open','Open record','','def')}${LB('','Close')}</div></div>`;
  }else{const dis=S.ehrTab==='discharge';title=`${APPS.EHR.name} – ${dis?'Discharge':'Summary'} – GRECO, S. (512907)`;
-  const ban=`<div class="run-pb"><b>GRECO, S.</b><span>F, 47 y</span><span>DOB 03/04/1979</span><span>MRN 512907</span><span>IM2 bed 15</span><span>Adm 08/12/2026</span><span data-run-t="ehr-gp">GP: Dr. E. Marchetti</span><span>NKDA</span></div>`;
+  const ban=`<div class="run-pb"><b>GRECO, S.</b><span>F, 58 y</span><span>DOB 09/02/1968</span><span>MRN 512907</span><span>IM2 bed 15</span><span>Adm 05/12/2026</span><span data-run-t="ehr-gp">GP: Dr. E. Marchetti</span><span>NKDA</span></div>`;
   const tabs=TABS([['sum','Summary'],['notes','Notes'],['res','Results'],['med','Medication'],['dis','Discharge','ehr-tab-dis'],['demo','Demographics']],dis?'dis':'sum');
   const gpl=S.gpDd?`<span class="run-ddl"><span class="hot" data-run-t="ehr-gp-o1">Dr. E. Marchetti · Borgo Nuovo practice</span><span data-run-t="ehr-gp-o2">Dr. F. Marchetti · Porta Sud practice</span></span>`:'';
   const inner=dis?`<div class="run-dis"><div class="run-col">
     <fieldset class="run-fs run-grow"><legend>Discharge summary · draft, FERRI L 10/12 17:20</legend><div class="run-ta" data-run-t="ehr-sum">
      <p><b>Diagnosis:</b> cellulitis, left lower leg.</p>
-     <p><b>Course:</b> IV cefazolin 08/12–10/12, then oral cefalexin 500 mg 4 times daily from 10/12. Afebrile for 48 h. CRP 142 → 38 mg/L. Redness receding inside the marked border.</p>
-     <p><b>Background:</b> type 2 diabetes on metformin. Ibuprofen stopped on admission.</p>
-     <p data-run-t="ehr-plan"><b>Plan:</b> complete 5 days of cefalexin. Wound check in 5 days. Letter to GP.</p></div></fieldset>
+     <p><b>Course:</b> IV antibiotics from 05/12, then oral amoxicillin/clavulanic acid 875/125 mg every 8 h from 09/12. Afebrile for 48 h. CRP 142 → 38 mg/L. Redness receding inside the marked border.</p>
+     <p><b>Background:</b> no regular home medicines recorded. No known drug allergies.</p>
+     <p data-run-t="ehr-plan"><b>Plan:</b> finish amoxicillin/clavulanic acid on 14/12. Wound check in 5 days. Letter to GP.</p></div></fieldset>
     <fieldset class="run-fs"><legend>Patient contact</legend>${FR('Phone',HID())}${FR('Next of kin',HID())}</fieldset></div>
    <div class="run-col">
     <fieldset class="run-fs"><legend>Discharge medicines</legend>${FR('Prescription',F('rxref'))}${FR('Stopped',F('stopped'))}</fieldset>
@@ -191,10 +189,10 @@ function ehrHtml(){
     <fieldset class="run-fs"><legend>GP letter</legend>${FR('Recipient',`<span class="run-rel">${F('gp')}${gpl}</span>${LB('','…')}`)}${FR('Send by',DD('Secure e-mail'))}</fieldset>
     <fieldset class="run-fs"><legend>Home address</legend>${HID()}</fieldset></div></div>
    <div class="run-brow"><span class="run-mut" data-run-t="ehr-dstat">${S.submitted?'Status: submitted 11/12/2026':'Status: draft · not submitted'}</span>${TSP}${LB('','Save draft',GL.save)}${LB('','Print',GL.print)}${LB('ehr-submit','Submit discharge','','def')}</div>`
-   :`<div class="run-g2"><fieldset class="run-fs"><legend>Active problems</legend><div class="run-list"><div>Cellulitis, left lower leg · 08/12/2026</div><div>Type 2 diabetes · 2019</div></div></fieldset>
-    <fieldset class="run-fs"><legend>Latest observations · 11/12 06:00</legend><div class="run-list"><div>Temp 36.8 °C · HR 76 · BP 124/78</div><div>RR 14 · SpO2 98% · NEWS2 0</div></div></fieldset>
+   :`<div class="run-g2"><fieldset class="run-fs"><legend>Active problems</legend><div class="run-list"><div>Cellulitis, left lower leg · 05/12/2026</div></div></fieldset>
+    <fieldset class="run-fs"><legend>Latest observations · 11/12 08:00</legend><div class="run-list"><div>Temp 36.7 °C · HR 76 · BP 126/76</div><div>RR 16 · SpO2 97% on air · NEWS2 0</div></div></fieldset>
     <fieldset class="run-fs"><legend>Social history</legend>${HID()}</fieldset><fieldset class="run-fs"><legend>Insurance</legend>${HID()}</fieldset>
-    <fieldset class="run-fs run-span"><legend>Encounter</legend><div class="run-list"><div>Admitted 08/12/2026 via ER · consultant FERRI L · expected discharge 11/12/2026</div></div></fieldset></div>`;
+    <fieldset class="run-fs run-span"><legend>Encounter</legend><div class="run-list"><div>Admitted 05/12/2026 via ER · consultant FERRI L · expected discharge 11/12/2026</div></div></fieldset></div>`;
   body=`${ban}${tabs}<div class="run-tc">${inner}</div>`}
  const modal=S.submitted?`<div class="run-modal" data-run-t="ehr-ok"><div class="run-tb"><span class="run-tbt">${APPS.EHR.name}</span></div><div class="run-mb">${GL.info}<div><b>Discharge submitted</b><p>Reference DSC-88213 · 11/12/2026 ${esc(submitAt||'09:43')}</p>
    <ul><li>Prescription D-20431 sent to pharmacy for verification</li><li>Wound clinic booked: ${esc(slot().sh)}, room W2</li><li>Letter queued to Dr. E. Marchetti</li><li>Bed 15 marked ready for cleaning</li></ul></div></div><div class="run-brow">${TSP}${LB('','OK','','def')}</div></div>`:'';
@@ -206,17 +204,17 @@ function rxHtml(){
  if(!S.rxPt){title+=' – Select patient';
   body=`<div class="run-pad"><fieldset class="run-fs"><legend>Select patient</legend><div class="run-row"><label>MRN</label><span style="width:150px">${F('rxmrn')}</span>${LB('rx-go','Go','','def')}<span class="run-mut">Enter the MRN or scan the wristband.</span></div></fieldset><div class="run-blank">No patient selected</div></div>`;
  }else{title+=' – GRECO, S.';
-  const ban=`<div class="run-pb" data-run-t="rx-ban"><b>GRECO, S.</b><span>DOB 03/04/1979</span><span>MRN 512907</span><span>Weight 68 kg</span><span>eGFR 92</span><span>Allergies: none known</span><span>Location IM2-15</span></div>`;
+  const ban=`<div class="run-pb" data-run-t="rx-ban"><b>GRECO, S.</b><span>DOB 09/02/1968</span><span>MRN 512907</span><span>Weight 68 kg</span><span data-run-t="rx-egfr">eGFR: no result in 48 h</span><span>Allergies: none known</span><span>Location IM2-15</span></div>`;
   const tabs=TABS([['current','Current','rx-tab-cur'],['adm','Admission list','rx-tab-adm'],['dis','Discharge Rx','rx-tab-dis'],['hist','History']],S.rxTab);
   let inner;
-  if(S.rxTab==='current'){const rows=[['Cefalexin','500 mg','Oral','4 times daily','10/12','14/12','Active'],['Metformin','1 g','Oral','Twice daily','08/12','—','Active'],['Paracetamol','1 g','Oral','Up to 4 times daily, as needed','08/12','—','Active, PRN'],['Enoxaparin','40 mg','SC','Once daily','08/12','Discharge','Inpatient only']];
+  if(S.rxTab==='current'){const rows=[['Amoxicillin/clavulanic acid','875/125 mg','Oral','Every 8 hours','09/12','—','Active']];
    inner=`<table class="run-grid"><colgroup><col style="width:17%"><col style="width:10%"><col style="width:8%"><col style="width:27%"><col style="width:9%"><col style="width:11%"><col></colgroup><thead><tr><th>Medicine</th><th>Dose</th><th>Route</th><th>Frequency</th><th>Start</th><th>End</th><th>Status</th></tr></thead>
     <tbody>${rows.map((r,i)=>`<tr>${r.map((c,j)=>`<td${j===0?` data-run-t="rx-r${i+1}-m"`:j===3?` data-run-t="rx-r${i+1}-f"`:''}>${c}</td>`).join('')}</tr>`).join('')}${fill(6,7)}</tbody></table>
     <fieldset class="run-fs" style="margin-top:8px"><legend>Dispensing notes</legend>${HID()}</fieldset>`;
-  }else if(S.rxTab==='adm'){const rows=[['Metformin','1 g','Twice daily','GP record','Continued','—'],['Ibuprofen','400 mg','3 times daily','Patient','Stopped 08/12','May mask spreading infection. FERRI L']];
+  }else if(S.rxTab==='adm'){const rows=[['None recorded','—','—','Patient','—','No regular medicines reported on admission. FERRI L']];
    inner=`<table class="run-grid"><colgroup><col style="width:15%"><col style="width:9%"><col style="width:14%"><col style="width:11%"><col style="width:14%"><col></colgroup><thead><tr><th>Medicine</th><th>Dose</th><th>Frequency</th><th>Source</th><th>Decision</th><th>Note</th></tr></thead>
     <tbody>${rows.map((r,i)=>`<tr>${r.map((c,j)=>`<td${j===0?` data-run-t="rx-a${i+1}-m"`:j===5?` data-run-t="rx-a${i+1}-n"`:''}>${c}</td>`).join('')}</tr>`).join('')}${fill(8,6)}</tbody></table>
-    <div class="run-brow"><span class="run-mut">Reconciled on admission by FERRI L, 08/12/2026 14:10</span></div>`;
+    <div class="run-brow"><span class="run-mut">Reconciled on admission by FERRI L, 05/12/2026 18:10</span></div>`;
   }else{const L=n=>`<tr><td class="run-num">${n}</td>${['m','d','r','f','u'].map(x=>`<td class="run-tdi">${F('d'+n+x)}</td>`).join('')}</tr>`;
    inner=`<div class="run-row" style="margin-bottom:8px"><b data-run-t="rx-ref">Discharge prescription · D-20431 · draft · not sent</b>${TSP}<span class="run-mut">Prescriber: FERRI L · supply: 14 days max</span></div>
     <table class="run-grid"><colgroup><col style="width:4%"><col style="width:17%"><col style="width:10%"><col style="width:9%"><col style="width:32%"><col></colgroup><thead><tr><th>#</th><th>Medicine</th><th>Dose</th><th>Route</th><th>Frequency</th><th>Duration</th></tr></thead>
@@ -231,7 +229,7 @@ function bedHtml(){
  if(!S.bedPt){title+=' – Find patient';
   body=`<div class="run-pad"><fieldset class="run-fs"><legend>Find patient</legend><div class="run-row"><label>MRN</label><span style="width:150px">${F('bmrn')}</span>${LB('bed-go','Find','','def')}</div></fieldset><div class="run-blank">No patient selected</div></div>`;
  }else{title+=' – GRECO, S.';const sl=slot();
-  const ban=`<div class="run-pb"><b>GRECO, S.</b><span>MRN 512907</span><span>DOB 03/04/1979</span><span>Tel</span><span class="run-hidi">${lockG}hidden from agent</span><span>Referrer: FERRI L, IM2</span></div>`;
+  const ban=`<div class="run-pb"><b>GRECO, S.</b><span>MRN 512907</span><span>DOB 09/02/1968</span><span>Tel</span><span class="run-hidi">${lockG}hidden from agent</span><span>Referrer: FERRI L, IM2</span></div>`;
   const ddl=S.bedDd?`<span class="run-ddl"><span>Dermatology follow-up</span><span class="hot" data-run-t="bed-dd-wound">Wound check · nurse-led</span><span>Diabetes foot clinic</span><span>Vascular clinic</span></span>`:'';
   const cell=(d,i)=>{const sel=S.bedSel&&d===sl.d&&i===sl.i;const b=BOOK[d][i]==='B';return `<td class="${sel?'sl':b?'bk':'fr'}" data-run-t="${sk(d,i)}">${sel?'Selected':b?'Booked':'Free'}</td>`};
   const grid=S.bedGrid?`<div class="run-row" style="margin-bottom:6px"><b>Wound check · nurse-led · week of 15/12/2026</b>${TSP}${LB('','‹ Prev')}${LB('','Next ›')}</div>
@@ -370,14 +368,17 @@ function gateHtml(){
  const meds=[[1,ct(2,3)],[2,ct(3)],[3,ct(3)]].filter(([n])=>line(n).length).map(([n,c])=>`<li>${medTxt(n)} ${c}</li>`).join('');
  return `<section class="card run-gate" aria-labelledby="runGateH"><span class="ailbl">${ic('runlock',14)}Approval gate · nothing sent yet</span><h3 id="runGateH">Ready to submit. Waiting for you</h3>
   <p class="run-gp">Filled in 3 programs, then stopped before Submit. One Submit in the record releases all of this.</p>
-  <dl class="run-gdl"><dt>Patient</dt><dd>S. Greco · 47 F · MRN 512907 · Bed 15 ${ct(1)}</dd>
+  <dl class="run-gdl"><dt>Patient</dt><dd>S. Greco · 58 F · MRN 512907 · Bed 15 ${ct(1)}</dd>
    <dt>Diagnosis</dt><dd>Cellulitis, left lower leg, improving ${ct(2)}</dd>
-   <dt>Medicines</dt><dd><ul class="run-gm">${meds}</ul><small>Draft D-20431 · doses checked by rule</small></dd>
-   <dt>Stopped</dt><dd>${esc(f.stopped||'—')} ${ct(4)}${ed('stopped')}</dd>
-   <dt>Follow-up</dt><dd>${esc(f.fu||'—')} ${ct(5)}${ed('fu')}<small>Booked only when you approve</small></dd>
-   <dt>GP letter</dt><dd>${esc(f.gp||'—')} · secure e-mail ${ct(6)}${ed('gp')}</dd></dl>
-  <div class="run-gacts"><button class="btn pri" data-run-act="approve">${ic('runlock',16)}Approve with PIN</button><button class="btn" data-run-act="change">Change something</button><button class="btn" data-run-act="takeover">${ic('runhand',16)}Take over</button></div>
-  <span class="note">The agent presses Submit once, only after your PIN. Your approval is logged with the recording.</span></section>`}
+   <dt>Medicines</dt><dd><ul class="run-gm">${meds}</ul><small>Draft D-20431 · dose checked by rule · kidney check not done: no creatinine in 48 h</small>${rv('med','I checked the medicine, dose and course length')}</dd>
+   <dt>Home medicines</dt><dd>${esc(f.stopped||'—')} ${ct(4)}${ed('stopped')}${rv('home','I confirmed with the patient: no regular medicines')}</dd>
+   <dt>Follow-up</dt><dd>${esc(f.fu||'—')} ${ct(5)}${ed('fu')}<small>Booked only when you approve</small>${rv('fu','I checked the follow-up')}</dd>
+   <dt>GP letter</dt><dd>${esc(f.gp||'—')} · secure e-mail ${ct(6)}${ed('gp')}${rv('gp','I checked the GP letter recipient')}</dd></dl>
+  ${aiDisHtml('run-dc')}
+  <div class="run-gacts"><button class="btn pri" data-run-act="approve" ${rvLeft()?'disabled':''}>${ic('runlock',16)}${rvLeft()?`Review ${rvLeft()} more`:'Approve with PIN'}</button><button class="btn" data-run-act="change">Change something</button><button class="btn" data-run-act="reject">${ic('x',15)}Reject</button><button class="btn" data-run-act="takeover">${ic('runhand',16)}Take over</button><button class="link" data-ai-dis="run-dc" style="all:unset;cursor:pointer;font-size:13px;color:var(--accent-ink);padding:4px 6px">I disagree — why?</button></div>
+  <span class="note">A discharge is high risk. Tick each part once you have checked it; then the agent presses Submit once, only after your PIN. Rejecting needs a reason and your PIN, the same effort. Everything is logged with the recording.</span></section>`}
+const RV={};const RVK=['med','home','fu','gp'];const rvLeft=()=>RVK.filter(k=>!RV[k]).length;
+const rv=(k,l)=>`<button type="button" class="btn run-mini" role="checkbox" aria-checked="${!!RV[k]}" data-run-rv="${k}" style="margin-top:4px">${RV[k]?ic('check',13):''}${esc(l)}</button>`;
 function leHtml(e){
  if(e.you)return `<li class="run-le you"><div class="run-leh">${av('me')}<b>${esc(e.did)}</b><time>${e.t}</time></div>${e.sub?`<p>${esc(e.sub)}</p>`:''}</li>`;
  const tg=e.tag==='Rule'?`<span class="run-tag">${ic('check',12)}Checked by rule, not by the model</span>`:e.tag==='Flag'?`<span class="run-tag w">${ic('flag',12)}Flag carried to the GP letter</span>`:e.tag==='Wait'?`<span class="run-tag w">${ic('runlock',12)}Needs your approval</span>`:'';
@@ -405,8 +406,8 @@ V.run=()=>{boot();if(replay!==null){replay=null;if(resumeAfter){resumeAfter=fals
  return `<div class="run">
  <section class="run-head">
   <div class="run-hl"><span class="ailbl">${ic('runscreen',15)}Computer-use agent · works in the programs you already use</span>
-   <h2>Discharge S. Greco, Bed 15</h2>
-   <div class="run-chips"><span class="run-pt"><span class="av" style="background:linear-gradient(140deg,#d9a13b,#a8741c)" aria-hidden="true">SG</span>S. Greco · 47 F · Bed 15 · cellulitis</span><span class="chip">${ic('shield',13)}Runs as Dr. L. Ferri</span><span class="chip run-rec" id="runRecChip"><span class="d"></span>Recording</span></div></div>
+   <h2>Prepare S. Greco’s discharge, Bed 15</h2>
+   <div class="run-chips"><span class="run-pt"><span class="av" style="background:linear-gradient(140deg,#d9a13b,#a8741c)" aria-hidden="true">SG</span>S. Greco · 58 F · Bed 15 · cellulitis</span><span class="chip">${ic('shield',13)}Runs as Dr. L. Ferri</span><span class="chip run-rec" id="runRecChip"><span class="d"></span>Recording</span></div></div>
   <div class="run-hr"><div class="run-stat" id="runStat" role="status">${statHtml()}</div><div class="run-btns" id="runBtns">${btnsHtml()}</div></div>
  </section>
  <div class="run-body">
@@ -448,11 +449,13 @@ HOOKS.run=()=>{bump();fit();if(!rro)rro=new ResizeObserver(()=>{if(cur==='run')f
 function approveDlg(){const sl=slot();
  openDialog(`<span class="ailbl">${ic('runlock',15)}Approval · discharge S. Greco, Bed 15</span><h2>Approve and let the agent press Submit</h2>
   <p>Submit discharges S. Greco, sends prescription D-20431 to pharmacy for verification, books the wound check on ${esc(sl.lab)} and queues the letter to Dr. E. Marchetti.</p>
-  <div class="orderline">${ic('check',18)}<span>3 discharge medicines, ibuprofen stopped <span class="cite">3</span> <span class="cite">4</span></span></div>
+  <div class="orderline">${ic('check',18)}<span>1 discharge medicine: amoxicillin/clavulanic acid 875/125 mg every 8 h to 14 Dec; no home medicines, confirmed by you <span class="cite">3</span> <span class="cite">4</span></span></div>
   <div class="orderline">${ic('check',18)}<span>Wound check ${esc(sl.lab)}, room W2 <span class="cite">5</span></span></div>
   <label class="field">Sign with your PIN<input type="password" inputmode="numeric" autocomplete="off" placeholder="4–6 digits" id="runpin" maxlength="6" aria-describedby="runpinerr"></label><span id="runpinerr" role="alert" class="run-err"></span>
   <div class="dacts"><button class="btn" data-close>Cancel</button><button class="btn pri" data-run-act="pin">Approve and submit</button></div>`,'Approve the discharge');
  const p=$('#runpin');if(p)p.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doPin()}})}
+function rejectDlg(){decideDialog({mode:'reject',risk:'high',lbl:'Discharge planner · Bed 15 · S. Greco',title:'Discharge S. Greco today',ev:'Filled in 3 programs and stopped before Submit. Rejecting stops the run: nothing is submitted, draft D-20431 stays unsent and nothing is booked.',srcs:SRC,
+  onDone:x=>{bump();status='stopped';addYou('Rejected the discharge with PIN',`Reason, shown to the next reader: ${x.why}. Nothing was submitted; draft D-20431 stays unsent.`);S=build(GATE);paint();placeCur();refresh();toast('Rejected · nothing submitted · your reason is logged')}})}
 function doPin(){const pin=$('#runpin');if(!pin)return;
  if(!/^\d{4,6}$/.test(pin.value)){pin.setAttribute('aria-invalid','true');pin.style.boxShadow='0 0 0 2px var(--bad)';$('#runpinerr').textContent='Enter your 4 to 6 digit PIN.';pin.focus();
   pin.oninput=()=>{pin.removeAttribute('aria-invalid');pin.style.boxShadow='';$('#runpinerr').textContent=''};return}
@@ -485,10 +488,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-run-act],[
  else if(a==='restart')restart();
  else if(a==='live'){resumeAfter=resumeAfter&&true;backLive()}
  else if(a==='plantog'){planOpen=!planOpen;refresh()}
- else if(a==='approve')approveDlg();
+ else if(a==='approve'){if(!rvLeft())approveDlg()}
+ else if(a==='reject')rejectDlg();
  else if(a==='pin')doPin();
  else if(a==='change')changeDlg();
  else if(a==='applychange')applyChange()});
+document.addEventListener('corsia:dis',e=>{if(e.detail==='run-dc'&&cur==='run')refresh()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-run-rv]');if(!b)return;const k=b.dataset.runRv;RV[k]=!RV[k];refresh();setTimeout(()=>document.querySelector(`[data-run-rv="${k}"]`)?.focus(),0)});
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.runF||status!=='control')return;const k=t.dataset.runF;edits[k]=t.value;S.f[k]=t.value;changed.add(k)});
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('[data-run-opt]')&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const all=[...e.target.parentNode.querySelectorAll('[data-run-opt]')];const n=all[(all.indexOf(e.target)+(e.key==='ArrowDown'?1:all.length-1))%all.length];n.focus();n.click()}});
 }
