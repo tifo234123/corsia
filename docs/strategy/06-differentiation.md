@@ -118,3 +118,21 @@ This confirms S1–S3. Four additions:
 | **Pre-op readiness agent**: checks labs, consent, anticoagulation, fasting and imaging laterality against the list; drafts the anaesthesia assessment; flags cancellation risk | Same-day cancellations: 13–16% without a pre-op clinic vs 5–8% with one. OR time costs about $36/min. Wrong-site surgery: 62% preventable by protocol | R1/R2: shared surgery and anaesthesia workflow |
 | **Triage co-pilot for the Italian 5-code system**: re-triages patients who are waiting or boarding, with sepsis and stroke flags | ESI mistriage 32%; triage sensitivity for sepsis 36–74%. Italy is short about 3,500 ED doctors | R3 (IIb), shadow first |
 | **"Where was I" resumption plus imaging appropriateness check at order time** | 7.9 interruptions per hour in the ED; an interruption raises clinical error risk 2.8x. Low-value imaging lengthens waiting lists | Small, sticky UX features |
+
+## 11. Addendum: nursing, pharmacy, lab and infection control
+
+Main source: the ECDC point prevalence survey (PPS) 2022–23, read in full; other sources are cited in the research note. **Italy is an outlier**, and that is a wedge:
+
+- 9.8% of inpatients in Italy have a hospital-acquired infection, against 7.1% for the EU/EEA. That is about 429k patients a year.
+- About a third of the EU's deaths from antimicrobial resistance are in Italy (Cassini, Lancet ID).
+- 44.7% of Italian inpatients are on antimicrobials (estimate).
+- Across the EU, only 3.9% of antimicrobial prescriptions are de-escalated, and stewardship staffing is a median 0.18 FTE per 250 beds.
+
+| Add | Evidence | Fit |
+|---|---|---|
+| **S11 Infection Radar**: semi-automated HAI case-finding. MedGemma reads notes and microbiology, the ECDC definitions are compiled as rules (S4), and an IPC nurse confirms. Also detects carbapenemase-producing Enterobacterales (CPE/CRE) clusters from microbiology plus bed movements | 41% of EU hospitals have *any* automated surveillance, and SSI surveillance is fully manual in 54%. Median IPC staffing is 1.25 FTE per 250 beds | **New signature candidate.** Surveillance, so a low device class. Strongest fit for MedGemma on text |
+| **Stewardship review queue**: surgical prophylaxis running past 24h, IV-to-oral switch, de-escalation after the antibiogram, each with a draft advice note | Prophylaxis runs more than 1 day in 48% of cases, and 82% of prescriptions are never changed | R1/R2, for pharmacist and infectious-disease review |
+| **Drug-shortage copilot**: therapeutic alternatives and conversions, drafts for ward notices and import requests, watches AIFA lists | 95% of EU hospital pharmacists call shortages a major problem, and 55% spend up to 5 h a week sourcing | Administrative, outside MDR. Quick win |
+| **Interruption absorber for nurses**: answers routine questions (protocol, where something is, lab status) so they don't interrupt a nurse giving medication. Also an Italian ambient nursing note that fills flowsheet fields | Each interruption: +12.7% clinical errors. Documentation takes 35% of nursing time. Italy has about 9.5 patients per nurse, and >40% of required care is missed | R1. Pairs with the Italian ASR work |
+| **Pressure-injury risk plus wound staging** (MedGemma image) | 26.6% prevalence in ICUs (DecubICUs) | R2 |
+| **Lab quality loop**: haemolysis and blood-culture contamination feedback per ward or collector, plus closed-loop escalation of critical values | ED haemolysis 12–17% against a 2% benchmark. Contamination adds about 2 days of stay. Italy draws >50 blood cultures per 1,000 patient-days | Operational. Low risk |
