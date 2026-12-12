@@ -1,0 +1,1983 @@
+{
+ "resourceType": "Bundle",
+ "id": "ricci-paolo",
+ "meta": {
+  "lastUpdated": "2026-12-11T09:41:00+01:00",
+  "tag": [
+   {
+    "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+    "code": "synthetic",
+    "display": "Synthetic data, no real patient"
+   }
+  ]
+ },
+ "type": "collection",
+ "timestamp": "2026-12-11T09:41:00+01:00",
+ "entry": [
+  {
+   "fullUrl": "http://corsia.local/fhir/Patient/ricci-paolo",
+   "resource": {
+    "resourceType": "Patient",
+    "id": "ricci-paolo",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "identifier": [
+     {
+      "system": "https://corsia.example/fhir/sid/mrn",
+      "value": "447305"
+     }
+    ],
+    "name": [
+     {
+      "use": "official",
+      "family": "Ricci",
+      "given": [
+       "Paolo"
+      ]
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1949-01-23"
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Encounter/enc-ricci-paolo",
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-ricci-paolo",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "in-progress",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "IMP",
+     "display": "inpatient encounter"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "period": {
+     "start": "2026-12-08T11:00:00+01:00"
+    },
+    "reasonCode": [
+     {
+      "coding": [
+       {
+        "system": "http://snomed.info/sct",
+        "code": "65710008",
+        "display": "Acute respiratory failure"
+       }
+      ]
+     }
+    ],
+    "location": [
+     {
+      "location": {
+       "reference": "Location/im2-bed-04",
+       "display": "Bed 4"
+      },
+      "status": "active",
+      "period": {
+       "start": "2026-12-08T11:00:00+01:00"
+      }
+     }
+    ],
+    "serviceProvider": {
+     "display": "Internal Medicine 2"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Condition/ricci-paolo-cond-copd",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ricci-paolo-cond-copd",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "problem-list-item"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "13645005",
+       "display": "Chronic obstructive lung disease"
+      }
+     ],
+     "text": "Chronic obstructive lung disease"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "onsetDateTime": "2014-10-10T00:00:00+02:00",
+    "recordedDate": "2014-10-10T00:00:00+02:00"
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Condition/ricci-paolo-cond-hypercapnic",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ricci-paolo-cond-hypercapnic",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "65710008",
+       "display": "Acute respiratory failure"
+      }
+     ],
+     "text": "Acute respiratory failure"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "onsetDateTime": "2026-12-08T11:00:00+01:00",
+    "recordedDate": "2026-12-08T11:00:00+01:00"
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/AllergyIntolerance/ricci-paolo-allergy-nka",
+   "resource": {
+    "resourceType": "AllergyIntolerance",
+    "id": "ricci-paolo-allergy-nka",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "patient": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "recordedDate": "2026-12-08T11:20:00+01:00",
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "716186003",
+       "display": "No known allergy"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-pco2-20261209-0610",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-pco2-20261209-0610",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2019-8",
+       "display": "Carbon dioxide [Partial pressure] in Arterial blood"
+      }
+     ],
+     "text": "pCO2 (arterial)"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-09T06:10:00+01:00",
+    "issued": "2026-12-09T06:10:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 7.4,
+     "unit": "kPa",
+     "system": "http://unitsofmeasure.org",
+     "code": "kPa"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 4.7,
+       "unit": "kPa",
+       "system": "http://unitsofmeasure.org",
+       "code": "kPa"
+      },
+      "high": {
+       "value": 6.0,
+       "unit": "kPa",
+       "system": "http://unitsofmeasure.org",
+       "code": "kPa"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-pco2-20261210-0610",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-pco2-20261210-0610",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2019-8",
+       "display": "Carbon dioxide [Partial pressure] in Arterial blood"
+      }
+     ],
+     "text": "pCO2 (arterial)"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-10T06:10:00+01:00",
+    "issued": "2026-12-10T06:10:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 6.6,
+     "unit": "kPa",
+     "system": "http://unitsofmeasure.org",
+     "code": "kPa"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 4.7,
+       "unit": "kPa",
+       "system": "http://unitsofmeasure.org",
+       "code": "kPa"
+      },
+      "high": {
+       "value": 6.0,
+       "unit": "kPa",
+       "system": "http://unitsofmeasure.org",
+       "code": "kPa"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-pco2-20261211-0610",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-pco2-20261211-0610",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2019-8",
+       "display": "Carbon dioxide [Partial pressure] in Arterial blood"
+      }
+     ],
+     "text": "pCO2 (arterial)"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T06:10:00+01:00",
+    "issued": "2026-12-11T06:10:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 6.1,
+     "unit": "kPa",
+     "system": "http://unitsofmeasure.org",
+     "code": "kPa"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 4.7,
+       "unit": "kPa",
+       "system": "http://unitsofmeasure.org",
+       "code": "kPa"
+      },
+      "high": {
+       "value": 6.0,
+       "unit": "kPa",
+       "system": "http://unitsofmeasure.org",
+       "code": "kPa"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationRequest/ricci-paolo-medrx-tiotropium",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "ricci-paolo-medrx-tiotropium",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "R03BB04",
+       "display": "tiotropium bromide"
+      }
+     ],
+     "text": "tiotropium"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "authoredOn": "2026-12-08T12:00:00+01:00",
+    "dosageInstruction": [
+     {
+      "text": "tiotropium 18 microgram inhaled once daily",
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "18679011000001101",
+         "display": "Inhalation"
+        }
+       ]
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 18,
+         "unit": "ug",
+         "system": "http://unitsofmeasure.org",
+         "code": "ug"
+        }
+       }
+      ],
+      "timing": {
+       "repeat": {
+        "frequency": 1,
+        "period": 24,
+        "periodUnit": "h"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationRequest/ricci-paolo-medrx-salbutamol",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "ricci-paolo-medrx-salbutamol",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "R03AC02",
+       "display": "salbutamol"
+      }
+     ],
+     "text": "salbutamol"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "authoredOn": "2026-12-08T12:00:00+01:00",
+    "dosageInstruction": [
+     {
+      "text": "salbutamol 2.5 mg nebulised every 4 h as needed",
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "18679011000001101",
+         "display": "Inhalation"
+        }
+       ]
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 2.5,
+         "unit": "mg",
+         "system": "http://unitsofmeasure.org",
+         "code": "mg"
+        }
+       }
+      ],
+      "timing": {
+       "repeat": {
+        "frequency": 1,
+        "period": 4,
+        "periodUnit": "h"
+       }
+      },
+      "asNeededBoolean": true
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-rr-20261210-2000",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-rr-20261210-2000",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "9279-1",
+       "display": "Respiratory rate"
+      }
+     ],
+     "text": "Respiratory rate"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-10T20:00:00+01:00",
+    "issued": "2026-12-10T20:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 22,
+     "unit": "/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "/min"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-spo2-20261210-2000",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-spo2-20261210-2000",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "59408-5",
+       "display": "Oxygen saturation in Arterial blood by Pulse oximetry"
+      },
+      {
+       "system": "http://loinc.org",
+       "code": "2708-6",
+       "display": "Oxygen saturation in Arterial blood"
+      }
+     ],
+     "text": "Oxygen saturation in Arterial blood by Pulse oximetry"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-10T20:00:00+01:00",
+    "issued": "2026-12-10T20:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "extension": [
+     {
+      "url": "https://corsia.example/fhir/StructureDefinition/news2-spo2-scale",
+      "valueInteger": 2
+     }
+    ],
+    "valueQuantity": {
+     "value": 89,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-o2-20261210-2000",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-o2-20261210-2000",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "3151-8",
+       "display": "Inhaled oxygen flow rate"
+      }
+     ],
+     "text": "Inhaled oxygen flow rate"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-10T20:00:00+01:00",
+    "issued": "2026-12-10T20:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 2,
+     "unit": "L/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "L/min"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-sbp-20261210-2000",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-sbp-20261210-2000",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8480-6",
+       "display": "Systolic blood pressure"
+      }
+     ],
+     "text": "Systolic blood pressure"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-10T20:00:00+01:00",
+    "issued": "2026-12-10T20:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 126,
+     "unit": "mmHg",
+     "system": "http://unitsofmeasure.org",
+     "code": "mm[Hg]"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-dbp-20261210-2000",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-dbp-20261210-2000",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8462-4",
+       "display": "Diastolic blood pressure"
+      }
+     ],
+     "text": "Diastolic blood pressure"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-10T20:00:00+01:00",
+    "issued": "2026-12-10T20:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 72,
+     "unit": "mmHg",
+     "system": "http://unitsofmeasure.org",
+     "code": "mm[Hg]"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-hr-20261210-2000",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-hr-20261210-2000",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8867-4",
+       "display": "Heart rate"
+      }
+     ],
+     "text": "Heart rate"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-10T20:00:00+01:00",
+    "issued": "2026-12-10T20:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 92,
+     "unit": "beats/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "/min"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-acvpu-20261210-2000",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-acvpu-20261210-2000",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "survey"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "67775-7",
+       "display": "Level of responsiveness"
+      }
+     ],
+     "text": "Level of responsiveness"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-10T20:00:00+01:00",
+    "issued": "2026-12-10T20:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/acvpu",
+       "code": "A",
+       "display": "Alert"
+      },
+      {
+       "system": "http://snomed.info/sct",
+       "code": "248234008",
+       "display": "Mentally alert"
+      }
+     ],
+     "text": "A"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-temp-20261210-2000",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-temp-20261210-2000",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8310-5",
+       "display": "Body temperature"
+      }
+     ],
+     "text": "Body temperature"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-10T20:00:00+01:00",
+    "issued": "2026-12-10T20:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 37.3,
+     "unit": "°C",
+     "system": "http://unitsofmeasure.org",
+     "code": "Cel"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-rr-20261211-0200",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-rr-20261211-0200",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "9279-1",
+       "display": "Respiratory rate"
+      }
+     ],
+     "text": "Respiratory rate"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T02:00:00+01:00",
+    "issued": "2026-12-11T02:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 21,
+     "unit": "/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "/min"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-spo2-20261211-0200",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-spo2-20261211-0200",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "59408-5",
+       "display": "Oxygen saturation in Arterial blood by Pulse oximetry"
+      },
+      {
+       "system": "http://loinc.org",
+       "code": "2708-6",
+       "display": "Oxygen saturation in Arterial blood"
+      }
+     ],
+     "text": "Oxygen saturation in Arterial blood by Pulse oximetry"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T02:00:00+01:00",
+    "issued": "2026-12-11T02:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "extension": [
+     {
+      "url": "https://corsia.example/fhir/StructureDefinition/news2-spo2-scale",
+      "valueInteger": 2
+     }
+    ],
+    "valueQuantity": {
+     "value": 90,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-o2-20261211-0200",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-o2-20261211-0200",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "3151-8",
+       "display": "Inhaled oxygen flow rate"
+      }
+     ],
+     "text": "Inhaled oxygen flow rate"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T02:00:00+01:00",
+    "issued": "2026-12-11T02:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 2,
+     "unit": "L/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "L/min"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-sbp-20261211-0200",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-sbp-20261211-0200",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8480-6",
+       "display": "Systolic blood pressure"
+      }
+     ],
+     "text": "Systolic blood pressure"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T02:00:00+01:00",
+    "issued": "2026-12-11T02:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 124,
+     "unit": "mmHg",
+     "system": "http://unitsofmeasure.org",
+     "code": "mm[Hg]"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-dbp-20261211-0200",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-dbp-20261211-0200",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8462-4",
+       "display": "Diastolic blood pressure"
+      }
+     ],
+     "text": "Diastolic blood pressure"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T02:00:00+01:00",
+    "issued": "2026-12-11T02:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 72,
+     "unit": "mmHg",
+     "system": "http://unitsofmeasure.org",
+     "code": "mm[Hg]"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-hr-20261211-0200",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-hr-20261211-0200",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8867-4",
+       "display": "Heart rate"
+      }
+     ],
+     "text": "Heart rate"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T02:00:00+01:00",
+    "issued": "2026-12-11T02:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 90,
+     "unit": "beats/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "/min"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-acvpu-20261211-0200",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-acvpu-20261211-0200",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "survey"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "67775-7",
+       "display": "Level of responsiveness"
+      }
+     ],
+     "text": "Level of responsiveness"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T02:00:00+01:00",
+    "issued": "2026-12-11T02:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/acvpu",
+       "code": "A",
+       "display": "Alert"
+      },
+      {
+       "system": "http://snomed.info/sct",
+       "code": "248234008",
+       "display": "Mentally alert"
+      }
+     ],
+     "text": "A"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-temp-20261211-0200",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-temp-20261211-0200",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8310-5",
+       "display": "Body temperature"
+      }
+     ],
+     "text": "Body temperature"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T02:00:00+01:00",
+    "issued": "2026-12-11T02:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 37.2,
+     "unit": "°C",
+     "system": "http://unitsofmeasure.org",
+     "code": "Cel"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-rr-20261211-0800",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-rr-20261211-0800",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "9279-1",
+       "display": "Respiratory rate"
+      }
+     ],
+     "text": "Respiratory rate"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T08:00:00+01:00",
+    "issued": "2026-12-11T08:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 21,
+     "unit": "/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "/min"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-spo2-20261211-0800",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-spo2-20261211-0800",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "59408-5",
+       "display": "Oxygen saturation in Arterial blood by Pulse oximetry"
+      },
+      {
+       "system": "http://loinc.org",
+       "code": "2708-6",
+       "display": "Oxygen saturation in Arterial blood"
+      }
+     ],
+     "text": "Oxygen saturation in Arterial blood by Pulse oximetry"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T08:00:00+01:00",
+    "issued": "2026-12-11T08:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "extension": [
+     {
+      "url": "https://corsia.example/fhir/StructureDefinition/news2-spo2-scale",
+      "valueInteger": 2
+     }
+    ],
+    "valueQuantity": {
+     "value": 90,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-o2-20261211-0800",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-o2-20261211-0800",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "3151-8",
+       "display": "Inhaled oxygen flow rate"
+      }
+     ],
+     "text": "Inhaled oxygen flow rate"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T08:00:00+01:00",
+    "issued": "2026-12-11T08:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 2,
+     "unit": "L/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "L/min"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-sbp-20261211-0800",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-sbp-20261211-0800",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8480-6",
+       "display": "Systolic blood pressure"
+      }
+     ],
+     "text": "Systolic blood pressure"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T08:00:00+01:00",
+    "issued": "2026-12-11T08:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 124,
+     "unit": "mmHg",
+     "system": "http://unitsofmeasure.org",
+     "code": "mm[Hg]"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-dbp-20261211-0800",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-dbp-20261211-0800",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8462-4",
+       "display": "Diastolic blood pressure"
+      }
+     ],
+     "text": "Diastolic blood pressure"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T08:00:00+01:00",
+    "issued": "2026-12-11T08:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 72,
+     "unit": "mmHg",
+     "system": "http://unitsofmeasure.org",
+     "code": "mm[Hg]"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-hr-20261211-0800",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-hr-20261211-0800",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8867-4",
+       "display": "Heart rate"
+      }
+     ],
+     "text": "Heart rate"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T08:00:00+01:00",
+    "issued": "2026-12-11T08:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 88,
+     "unit": "beats/min",
+     "system": "http://unitsofmeasure.org",
+     "code": "/min"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-acvpu-20261211-0800",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-acvpu-20261211-0800",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "survey"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "67775-7",
+       "display": "Level of responsiveness"
+      }
+     ],
+     "text": "Level of responsiveness"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T08:00:00+01:00",
+    "issued": "2026-12-11T08:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueCodeableConcept": {
+     "coding": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/acvpu",
+       "code": "A",
+       "display": "Alert"
+      },
+      {
+       "system": "http://snomed.info/sct",
+       "code": "248234008",
+       "display": "Mentally alert"
+      }
+     ],
+     "text": "A"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/ricci-paolo-temp-20261211-0800",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "ricci-paolo-temp-20261211-0800",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "vital-signs"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "8310-5",
+       "display": "Body temperature"
+      }
+     ],
+     "text": "Body temperature"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "effectiveDateTime": "2026-12-11T08:00:00+01:00",
+    "issued": "2026-12-11T08:00:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "valueQuantity": {
+     "value": 37.2,
+     "unit": "°C",
+     "system": "http://unitsofmeasure.org",
+     "code": "Cel"
+    }
+   }
+  }
+ ]
+}

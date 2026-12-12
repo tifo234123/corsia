@@ -1,0 +1,133 @@
+# Corsia dev stack. Nothing here is needed for the test suite (pytest runs fully in memory).
+#
+#   cp infra/compose/.env.example infra/compose/.env      # then edit the passwords
+#   docker compose -f infra/compose/docker-compose.yml up -d            # postgres, hapi, keycloak, bff
+#   docker compose -f infra/compose/docker-compose.yml --profile gpu up -d   # + vllm serving MedGemma 2
+#
+# Synthetic data only. Never point this stack at real patient data: it has no TLS, dev auth headers
+# are enabled in the BFF, and the passwords come from a plain .env file.
+
+name: corsia
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  postgres:
+    <<: *restart
+    # TimescaleDB on PostgreSQL 16 (platform DB, timeline hypertable, audit table later).
+    image: timescale/timescaledb:2.17.2-pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-corsia}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/compose/.env}
+      POSTGRES_DB: corsia
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-corsia} -d corsia"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  hapi:
+    <<: *restart
+    # HAPI FHIR JPA server, R4, backed by the `hapi` database created in postgres/init.sql.
+    image: hapiproject/hapi:v7.6.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      spring.datasource.url: jdbc:postgresql://postgres:5432/hapi
+      spring.datasource.username: ${POSTGRES_USER:-corsia}
+      spring.datasource.password: ${POSTGRES_PASSWORD}
+      spring.datasource.driverClassName: org.postgresql.Driver
+      spring.jpa.properties.hibernate.dialect: ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect
+      hapi.fhir.fhir_version: R4
+      hapi.fhir.allow_external_references: "true"
+    ports:
+      - "127.0.0.1:${HAPI_PORT:-8080}:8080"
+
+  keycloak:
+    <<: *restart
+    # Dev realm placeholder (keycloak/corsia-realm.json). In a hospital, Keycloak federates to the
+    # hospital IdP (AD/LDAP) and enforces WebAuthn; see plan/02-security-compliance.md §1.
+    image: quay.io/keycloak/keycloak:26.0.7
+    command: ["start-dev", "--import-realm"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER:-corsia}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD in infra/compose/.env}
+      KC_HTTP_PORT: "8081"
+    volumes:
+      - ./keycloak/corsia-realm.json:/opt/keycloak/data/import/corsia-realm.json:ro
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-8081}:8081"
+
+  bff:
+    <<: *restart
+    build:
+      context: ../..
+      dockerfile: services/bff/Dockerfile
+    depends_on:
+      - hapi
+      - keycloak
+    environment:
+      CORSIA_ENV: dev
+      CORSIA_AUTH_MODE: ${CORSIA_AUTH_MODE:-dev}
+      CORSIA_DATA_DIR: /app/data/synthetic
+      CORSIA_AUDIT_PATH: /var/lib/corsia/audit.jsonl
+      # Empty = built-in "dev model" that answers from the context pack (no GPU needed).
+      # With `--profile gpu`, set CORSIA_LLM_BASE_URL=http://vllm:8000/v1 in .env.
+      CORSIA_LLM_BASE_URL: ${CORSIA_LLM_BASE_URL:-}
+      CORSIA_LLM_MODEL: ${MEDGEMMA_MODEL:-}
+      CORSIA_DEV_PINS: ${CORSIA_DEV_PINS:-}
+      # Later: CORSIA_FHIR_BASE_URL=http://hapi:8080/fhir once the HAPI-backed store exists.
+      CORSIA_OIDC_ISSUER: http://keycloak:8081/realms/corsia
+    volumes:
+      - audit:/var/lib/corsia
+    ports:
+      - "127.0.0.1:${BFF_PORT:-8000}:8000"
+
+  vllm:
+    # MedGemma 2 behind vLLM's OpenAI-compatible API (/v1/chat/completions). Needs an NVIDIA GPU and the
+    # NVIDIA container toolkit. MedGemma weights are GATED: accept the Health AI Developer Foundations
+    # terms on the model's Hugging Face page with the account whose token you put in HF_TOKEN, or the
+    # download fails with 401/403. Pin the exact model id and revision you validated.
+    profiles: ["gpu"]
+    <<: *restart
+    image: vllm/vllm-openai:v0.7.3
+    command:
+      - --model=${MEDGEMMA_MODEL:-google/medgemma-27b-text-it}
+      - --served-model-name=${MEDGEMMA_MODEL:-google/medgemma-27b-text-it}
+      - --max-model-len=${VLLM_MAX_MODEL_LEN:-16384}
+      - --gpu-memory-utilization=0.90
+      # Prompts carry patient data: keep request logging off on the inference server.
+      - --disable-log-requests
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    ipc: host
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    ports:
+      - "127.0.0.1:${VLLM_PORT:-8001}:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+volumes:
+  pgdata:
+  audit:
+  hf-cache:

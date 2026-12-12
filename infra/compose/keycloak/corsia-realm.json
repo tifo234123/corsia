@@ -1,0 +1,56 @@
+{
+  "realm": "corsia",
+  "displayName": "Corsia (dev placeholder)",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 600,
+  "roles": {
+    "realm": [
+      {"name": "doctor", "description": "Physician: may approve orders, notes and messages for own care team"},
+      {"name": "nurse", "description": "Nurse: may approve notes, tasks and messages for own care team"},
+      {"name": "pharmacist", "description": "Ward pharmacist: reads the ward, approves nothing in this slice"},
+      {"name": "director", "description": "Hospital management: aggregate views only, no patient-level data"}
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "corsia-web",
+      "name": "Corsia web app",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "attributes": {"pkce.code.challenge.method": "S256"},
+      "protocolMappers": [
+        {
+          "name": "ward",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {"user.attribute": "ward", "claim.name": "ward", "jsonType.label": "String",
+                     "access.token.claim": "true", "id.token.claim": "false"}
+        }
+      ]
+    },
+    {
+      "clientId": "corsia-bff",
+      "name": "Corsia BFF (resource server)",
+      "bearerOnly": true,
+      "publicClient": false
+    }
+  ],
+  "users": [
+    {"username": "dr.ferri", "firstName": "L.", "lastName": "Ferri", "enabled": true,
+     "attributes": {"ward": ["im2"]}, "realmRoles": ["doctor"]},
+    {"username": "rn.esposito", "firstName": "G.", "lastName": "Esposito", "enabled": true,
+     "attributes": {"ward": ["im2"]}, "realmRoles": ["nurse"]},
+    {"username": "pharm.colombo", "firstName": "S.", "lastName": "Colombo", "enabled": true,
+     "attributes": {"ward": ["im2"]}, "realmRoles": ["pharmacist"]},
+    {"username": "dir.vitale", "firstName": "M.", "lastName": "Vitale", "enabled": true,
+     "attributes": {"ward": ["management"]}, "realmRoles": ["director"]}
+  ]
+}
