@@ -2,6 +2,8 @@
 
 *Research note, 12 Dec 2026. Scope: capabilities beyond "scribe + chat with the chart" and beyond what the mock-up already shows (agents hub, delegate-a-task, approval gate, computer-use agent on legacy apps, results reader, team chat with in-thread Copilot, connected apps). Every paper or product linked below was found in a web search or opened during this research. Where something could not be verified it says so. Numbers come from abstracts, model cards or summaries. Check the full texts before quoting them to investors or a notified body.*
 
+*Fact-check pass, 12 Dec 2026 (docs/fact-check PR): the claims that 06-differentiation relies on were re-opened. Corrections are inline and marked "Fact-check:". Everything here is decision support research; no capability is validated for clinical use.*
+
 *Method and limits: four parallel literature sweeps plus a direct check of the MedGemma model cards and licence. The shared web-search budget ran out partway through. These areas are therefore thinner than the rest: alarm-fatigue AI trials, clinician personalisation, learning gains from virtual patients, translation quality for Italy's migrant languages, nurse handover, and hospital RPA. Each gap is flagged where it applies.*
 
 ---
@@ -10,7 +12,7 @@
 
 1. **The best near-term edge is not a smarter chatbot. It is background agents that catch what humans drop.** That means unclosed result loops, missing medicines, contradictions in the chart, and guideline steps that never happened. Across scribes, plain-language rewriting and medication reconciliation the dominant LLM error is **omission**, not invention ([Zaretsky 2024](https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2815868), [UCLA scribe RCT](https://www.uclahealth.org/news/release/ucla-study-finds-ai-scribes-may-reduce-documentation-time), [med-rec preprint](https://arxiv.org/abs/2604.21076)). Corsia can make "what is missing" its core competence.
 2. **Chat tools that wait to be asked do not reliably improve doctors.** In an RCT, giving physicians GPT-4 did not improve diagnostic reasoning (76% vs 74%) even though GPT-4 alone scored higher ([Goh 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11519755/)). The deployments with outcome gains were proactive and wired into a response workflow: Kaiser AAM, TREWS, COMPOSER and Penda's AI Consult. They are cited in §3.
-3. **Italian is the gap and the moat.** MedASR appears to be English-only. MedGemma 2 was evaluated "primarily" in English. No Italian clinical-speech benchmark or Italian chart-error benchmark was found. Whoever builds the Italian clinical evaluation sets and fine-tunes owns the market.
+3. **Italian is the gap and the moat.** MedASR is English-only (model card: "All training data is in English"). MedGemma 2 was evaluated "primarily" in English. No Italian clinical-speech benchmark or Italian chart-error benchmark was found. Whoever builds the Italian clinical evaluation sets and fine-tunes owns the market.
 4. **The licence is a strategic risk.** The HAI-DEF terms forbid uses that would make Google a device "manufacturer". They let Google terminate if a regulator might see it that way, and Google can restrict usage remotely (§1.3). Keep the model gateway swappable and keep an Apache-licensed fallback (Gemma 4) validated.
 5. **Regulatory timing moved.** Per the Digital Omnibus ([Regulation (EU) 2026/1744](https://eur-lex.europa.eu/eli/reg/2026/1744/oj), [summary](https://artificialintelligenceact.eu/ai-act-explorer/digital-omnibus/)), AI Act high-risk obligations for MDR devices (Annex I) now apply from **2 Aug 2028**. For Annex III systems the date is **2 Dec 2027**. MDR certification governs a 2027 launch. MDCG 2025-6 lets pre-specified model changes avoid counting as "substantial modification" ([Emergo summary](https://www.emergobyul.com/news/decoding-mdcg-2025-6-interplay-between-mdrivdr-and-aia)). That makes a continual-learning roadmap legally plannable.
 
@@ -51,7 +53,7 @@ Just outside the top 12: patient trajectory twin (50, the moonshot, §4.1), mult
 | MedGemma 1.5 4B | 13 Jan 2026 ([blog](https://research.google/blog/next-generation-medical-image-interpretation-with-medgemma-15-and-medical-speech-to-text-with-medasr/), [tech report](https://arxiv.org/abs/2604.05081)) | Gemma 3 | 3D CT/MRI (multi-slice), whole-slide pathology patches, longitudinal CXR, CXR localisation, EHR text, lab-report extraction | CT 58→61%, MRI 51→65% internal accuracy; EHRQA 68→90% |
 | MedGemma 1 (4B MM, 27B text, 27B MM) | Jul 2025 ([tech report](https://arxiv.org/abs/2507.05201)) | Gemma 3 | 4B MedQA 64.4 vs Gemma 3 4B 50.7 ([card](https://huggingface.co/google/medgemma-4b-it)) | Google says the research appeared in *Nature Medicine*. The primary journal page was not found in this research. |
 | MedSigLIP | Jul 2025 | SigLIP-400M | ~400M vision + 400M text encoder, 448×448 images ([card](https://huggingface.co/google/medsiglip-448)) | Zero-shot CXR AUC 0.844; retrieval and classification, not generation |
-| MedASR | Jan 2026 ([card](https://developers.google.com/health-ai-developer-foundations/medasr/model-card)) | Conformer | 105M params, ~5,000 h of physician dictation | WER 4.6–6.9% with LM vs 25–33% for Whisper v3 Large on Google's sets. **No language list; the evidence points to English only.** |
+| MedASR | Jan 2026 ([card](https://developers.google.com/health-ai-developer-foundations/medasr/model-card)) | Conformer | 105M params, ~5,000 h of physician dictation | WER 4.6–6.9% with LM vs 25–33% for Whisper v3 Large on Google's sets. **English-only: the card's limitations section says all training data is in English.** HAI-DEF terms apply. |
 | TxGemma 2B/9B/27B | 2025 ([card](https://huggingface.co/google/txgemma-27b-predict)) | Gemma 2 | Therapeutic property prediction (66 TDC tasks) | Drug-development R&D; low relevance for wards |
 
 **MedGemma 2 benchmarks (26B vs Gemma 4 26B, from the card):**
@@ -88,10 +90,10 @@ Just outside the top 12: patient trajectory twin (50, the moonshot, §4.1), mult
 | Speech-to-speech translation | SeamlessM4T v2 ([Nature 2025](https://doi.org/10.1038/s41586-024-08359-z)) | **Non-commercial, excluded** |
 | Scanned documents / OCR | [PaddleOCR-VL](https://arxiv.org/abs/2510.14528) (0.9B, 109 languages), [olmOCR](https://arxiv.org/abs/2502.18443) (7B), [Docling](https://arxiv.org/abs/2408.09869) | Docling MIT; others open (check each) |
 | Computer-use (screen) agent | [OpenCUA-72B](https://arxiv.org/abs/2508.09123): 45.0% on OSWorld-Verified, best open result at the time | Open release |
-| ECG | [ECG-FM](https://arxiv.org/abs/2408.05178) (signal), [PULSE-7B](https://huggingface.co/PULSE-ECG/PULSE-7B) (ECG image), [HeartLang](https://arxiv.org/abs/2502.10707) | ECG-FM licence not checked |
+| ECG | [ECG-FM](https://arxiv.org/abs/2408.05178) (signal), [PULSE-7B](https://huggingface.co/PULSE-ECG/PULSE-7B) (ECG image), [HeartLang](https://arxiv.org/abs/2502.10707) | Fact-check: ECG-FM code and weights are MIT (GitHub, Hugging Face; the arXiv CC BY-NC-SA licence covers only the paper). PULSE-7B card says Apache 2.0; its base model (LLaVA/Vicuna) and training-data licences were not checked |
 | ICU waveforms | [QualityFM](https://arxiv.org/abs/2509.06516v2) (signal quality), [UNIPHY+](https://arxiv.org/pdf/2509.16348) (PPG) | Research |
-| Patient timeline models | [TwinWeaver](https://arxiv.org/abs/2601.20906) framework | Apache 2.0. [Delphi-2M](https://github.com/gerstung-lab/delphi) is CC BY-NC-ND and [MOTOR](https://huggingface.co/StanfordShahLab/motor-t-base) is CC-BY-NC, so neither is usable commercially |
-| Fallback LLM free of HAI-DEF terms | [Gemma 4](https://gemma.ai/models/gemma-4/): E2B, E4B, 12B, 31B dense, 26B-A4B; text + image (+ audio on small models); 128–256K | Page links to an Apache 2 licence (confirm with counsel) |
+| Patient timeline models | [TwinWeaver](https://arxiv.org/abs/2601.20906) framework | Apache 2.0. Fact-check: [Delphi-2M](https://github.com/gerstung-lab/delphi) code is MIT but the weights are CC BY-NC-ND 4.0, distributed only via UK Biobank, research-only and "must not be used for clinical decision-making" (patent filed). [MOTOR](https://huggingface.co/StanfordShahLab/motor-t-base) is CC BY-NC 4.0, research-only and gated (CITI certificate plus EHRSHOT licence). Neither is usable commercially |
+| Fallback LLM free of HAI-DEF terms | [Gemma 4](https://gemma.ai/models/gemma-4/): five sizes, E2B, E4B, 12B, 26B A4B and 31B; text + image (+ audio on small models); 128–256K | Fact-check: Apache 2.0 per the Hugging Face card (google/gemma-4-31B-it) and the gemma.ai licence link (confirm with counsel) |
 | Small medical LM alternative | [MedPsy-4B](https://arxiv.org/abs/2611.02011) (Qwen3-based, NeurIPS 2026): claims +19.3 points over MedGemma 1.5 4B across seven benchmarks; 4-bit within 1 point | Weight release not confirmed |
 
 ### 1.3 Licence red flags (HAI-DEF Terms of Use)
@@ -154,7 +156,7 @@ From the [terms page](https://developers.google.com/health-ai-developer-foundati
 It builds a single best-possible medication history in which every line links to its source image region. It flags discrepancies: omitted, duplicated, changed dose, or stopped without a reason. Every source medicine that did not reach the final list is flagged, which is the anti-omission design. The pharmacist or physician confirms line by line through the approval gate.
 
 **Why it matters.**
-- 27–54% of patients have at least one medication-history error at admission. 46% of errors are omissions, and 38.6% of discrepancies could cause moderate to severe harm ([CMAJ review](https://pubmed.ncbi.nlm.nih.gov/15738372/)).
+- 27–54% of patients have at least one medication-history error at admission ([Tam, CMAJ 2005 systematic review, PMID 16129874](https://pubmed.ncbi.nlm.nih.gov/16129874/)). In a separate prospective study of 151 patients, 53.6% had at least one unintended discrepancy, 46.4% of errors were omissions, and 38.6% of discrepancies could have caused moderate to severe discomfort or clinical deterioration ([Cornish, Arch Intern Med 2005, PMID 15738372](https://pubmed.ncbi.nlm.nih.gov/15738372/)). Fact-check: v0.2 attributed all of these to one "CMAJ review"; 38.6% is a share of discrepancies, not of patients.
 - Electronic reconciliation cut unintentional discrepancies by 45% in a meta-analysis ([PMC7235049](https://pmc.ncbi.nlm.nih.gov/articles/PMC7235049)).
 - A pharmacist working with an LLM improved medication chart review ([Cell Rep Med 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12629785)).
 
@@ -226,7 +228,7 @@ Findings go to a documentation-quality queue with both sources side by side. The
 **Why it matters.**
 - LLMs at runtime adhere to guidelines poorly. One benchmark seen only in a search snippet reported 21.8–63.2%, unverified.
 - Deterministic logic is auditable, testable and fits Corsia's "deterministic backbone, LLM on top" rule.
-- Italy's medical liability law (Legge 24/2017, Gelli-Bianco) ties professional liability to adherence to published guidelines. Confirm the details with counsel. Provable pathway adherence therefore has medico-legal value for both hospital and clinician.
+- Italy's medical liability law (Legge 24/2017, Gelli-Bianco, Arts. 5–6) ties professional liability to recommendations in guidelines published in the national SNLG system or, failing those, good clinical-care practice, as long as they fit the specific case. Fact-check: the law does not mention hospital PDTA. Whether provable adherence to a local pathway has medico-legal value is a hypothesis for counsel, not a statement of law.
 
 **State of the art.**
 - Standards: [HL7 CPG-on-FHIR](https://hl7.org/fhir/uv/cpg/) and [WHO SMART Guidelines](https://smart.who.int/) (L2 DAK → L3 FHIR IG).
@@ -268,7 +270,7 @@ It is hands-free with a wake word on the E4B tablet. A fine-tuned Italian clinic
 - **Nursing:** Corewell's Epic Rover pilot saved 28 min per shift, and top users cut flowsheet time by 52%. This is self-reported ([Healthcare IT News](https://www.healthcareitnews.com/news/corewell-healths-ambient-ai-cuts-nursing-documentation-time-52)). [Dragon Copilot for nurses](https://techcommunity.microsoft.com/blog/healthcareandlifesciencesblog/introducing-the-dragon-copilot-experience-for-nurses/4474034) reached general availability in Dec 2025.
 
 **State of the art and gap.**
-- MedASR: no language list, and the evidence points to English only. MedGemma 2 E4B audio is limited to 30 s clips and trails MedASR.
+- MedASR: English-only per its model card. MedGemma 2 E4B audio is limited to 30 s clips and trails MedASR.
 - **No peer-reviewed Italian clinical ASR benchmark was found** (one [Ital-IA 2025 paper](https://ceur-ws.org/Vol-4121/Ital-IA_2025_paper_33.pdf) could not be read).
 - Open Italian-capable options: [Canary-1b-v2](https://huggingface.co/nvidia/canary-1b-v2) (CC-BY-4.0) and [Voxtral](https://huggingface.co/mistralai/Voxtral-Small-24B-2507) (Apache 2.0, voice function calling).
 - Wake-word use in sterile settings, nurse handover and vocal biomarkers were **not verified**.
@@ -305,13 +307,13 @@ Under drift (§#10) the abstention thresholds re-fit automatically.
 
 **Why it matters.**
 - Automation bias is large. A systematically biased AI cut clinician accuracy by about 11 points, and explanations did not prevent the harm ([Jabbour, JAMA 2023](https://pmc.ncbi.nlm.nih.gov/articles/PMC10731487)).
-- In mammography, incorrect AI suggestions dropped experienced readers from 82% to 46% ([RSNA / Dratsch 2023](https://www.rsna.org/news/2023/may/ai-bias-may-impair-accuracy)).
+- In mammography, incorrect AI suggestions dropped very experienced readers from 82% to 46% and inexperienced readers from 80% to 20% ([RSNA / Dratsch 2023](https://www.rsna.org/news/2023/may/ai-bias-may-impair-accuracy)).
 - LLM self-rated confidence is overconfident ([JMIR Med Inform 2025](https://medinform.jmir.org/2025/1/e66917), [JMIR 2025](https://www.jmir.org/2025/1/e64348)).
 
 **State of the art.**
 - Semantic entropy detects confabulations, including biomedical ones ([Farquhar, Nature 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11186750)).
 - Conformal methods for medical QA ([arXiv 2503.05505](https://arxiv.org/abs/2503.05505)).
-- [MedAbstain](https://arxiv.org/abs/2601.12471) (EACL 2026): scale and prompting barely help abstention, and conformal prediction was the most robust approach.
+- [MedAbstain](https://arxiv.org/abs/2601.12471) (EACL 2026): scale and prompting barely help abstention, and an explicit abstain option helps. Fact-check: the claim that conformal prediction was the most robust approach is not in the abstract **(unverified)**.
 - **Caveat:** at 90% coverage, conformal answer sets can hold 63–78% of options, which is barely informative ([arXiv 2611.16821](https://arxiv.org/abs/2611.16821)).
 - UI evidence is thin. Clinicians trusted spatial encodings and wanted to see the source of uncertainty ([arXiv 2210.12220](https://arxiv.org/abs/2210.12220)). A UCSF RCT on showing confidence intervals is running ([NCT07457840](https://clinicaltrials.gov/study/NCT07457840)).
 
@@ -513,11 +515,11 @@ The network effect is that each new hospital makes every hospital's models bette
 
 | Deployment | Result | Lesson |
 |---|---|---|
-| Kaiser Advance Alert Monitor ([NEJM 2020](https://www.nejm.org/doi/full/10.1056/NEJMsa2001090)) | 19 hospitals, 548,838 stays; 30-day mortality adjusted RR 0.84 | Alerts went to a **remote nurse team**, not straight to the bedside |
-| TREWS ([Nature Med 2022](https://www.nature.com/articles/s41591-022-01894-0)) | −3.3 pp absolute sepsis mortality when confirmed within 3 h | The **provider-confirmation step** linked the alert to action |
+| Kaiser Advance Alert Monitor ([NEJM 2020](https://www.nejm.org/doi/full/10.1056/NEJMsa2001090)) | 19 hospitals, 548,838 stays; among the 43,949 stays reaching the alert threshold, 30-day mortality adjusted RR 0.84 (95% CI 0.78–0.90). Staggered, non-randomised rollout | Alerts went to a **remote nurse team**, not straight to the bedside |
+| TREWS ([Nature Med 2022](https://www.nature.com/articles/s41591-022-01894-0)) | −3.3 pp absolute (−18.7% relative) in-hospital mortality for sepsis patients whose alert was confirmed within 3 h vs not. Prospective observational: association, not proof of effect | The **provider-confirmation step** linked the alert to action |
 | COMPOSER ([npj Digit Med 2024](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:10.1038/s41746-023-00986-6)) | −1.9 pp mortality (−17% relative), bundle compliance +5 pp (pre/post) | Local model, ED workflow |
 | CHARTWatch ([CMAJ 2024](https://www.cmaj.ca/content/196/30/E1027)) | Non-palliative deaths 2.1% → 1.6% (adj RR 0.74, CI 0.55–1.00), borderline | Honest pre/post design worth copying |
-| Penda AI Consult ([arXiv 2507.16947](https://arxiv.org/abs/2507.16947)) | 39,849 visits; diagnostic errors −16%, treatment errors −13% | A **background traffic-light second reader** beats a chat window |
+| Penda AI Consult ([arXiv 2507.16947](https://arxiv.org/abs/2507.16947)) | 39,849 visits; diagnostic errors −16%, treatment errors −13% (relative). Clinicians randomised to access in 15 clinics; preprint funded and co-analysed by OpenAI; no significant difference in patient-reported outcomes | A **background traffic-light second reader** beats a chat window |
 | Epic Sepsis Model ([JAMA IM 2021](https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2781307)) | AUROC 0.63, missed 67% | Shipped without local validation |
 | GPT-4 for physicians ([Goh 2024](https://pmc.ncbi.nlm.nih.gov/articles/PMC11519755/)) | No improvement (76% vs 74%) | On-demand tools don't change behaviour by themselves |
 
