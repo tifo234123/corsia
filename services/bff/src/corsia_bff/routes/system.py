@@ -76,7 +76,8 @@ async def events(
     ] = None,
     last_event_id: Annotated[str | None, Header()] = None,
 ) -> StreamingResponse:
-    """Server-Sent Events: ``agent.run``, ``action.proposed``, ``action.decided`` for readable patients."""
+    """Server-Sent Events: ``agent.run``, ``action.proposed``, ``action.decided``, ``ai.disagreement`` for
+    readable patients."""
     start = since
     if start is None and last_event_id and last_event_id.isdigit():
         start = int(last_event_id)
@@ -85,6 +86,9 @@ async def events(
 
     def visible(event: Event) -> bool:
         return can_read(state, p, event.patient_key)
+
+    # The stream carries patient-level titles, so subscribing is an audited read.
+    state.audit.append(actor=actor(p), action="read.events.subscribe", detail={"from_id": start})
 
     stream = state.bus.stream(
         visible=visible,

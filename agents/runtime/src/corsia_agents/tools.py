@@ -19,6 +19,7 @@ from corsia_schemas import ActionState, Principal, ProposedAction
 from corsia_agents import policy
 from corsia_agents.audit import AuditLog
 from corsia_agents.fhir import normalize_patient, parse_ref, patient_key_of
+from corsia_agents.safety import DEFAULT_SAFETY, SafetyConfig
 from corsia_agents.store import FhirStore, version_ref
 
 # Set while agent code runs (by the gateway's owner, the orchestrator). The approval gate refuses
@@ -55,6 +56,7 @@ class ToolGateway:
         calc_runner: Callable[..., Any] | None = None,
         calc_runs: dict[str, Any] | None = None,
         trace_id: str | None = None,
+        safety: SafetyConfig | None = None,
     ) -> None:
         """`deadline` is a time.monotonic() value; `pinned_patient` restricts the session to one patient
         (plan P5); `ward_of` resolves a patient's ward for the other-team read rule."""
@@ -72,6 +74,7 @@ class ToolGateway:
         self.tool_calls = 0
         self.trace_id = trace_id or f"trace:{uuid.uuid4().hex}"
         self.trace: list[dict[str, Any]] = []
+        self.safety = safety or DEFAULT_SAFETY
 
     @property
     def actor(self) -> str:
@@ -94,6 +97,7 @@ class ToolGateway:
             calc_runner=self._calc_runner,
             calc_runs=self.calc_runs,
             trace_id=self.trace_id,
+            safety=self.safety,
         )
 
     # -- internals ----------------------------------------------------------------------------------
@@ -108,7 +112,9 @@ class ToolGateway:
         reason = None
         if self.max_tool_calls is not None and self.tool_calls > self.max_tool_calls:
             reason = f"tool-call budget of {self.max_tool_calls} exceeded"
-        elif self.deadline is not None and time.monotonic() > self.deadline:
+        elif self.deadline is not None and time.monotonic() > self.deadline and tool != "draft.create":
+            # Drafting is local and cheap: a run that is late (usually a slow model) must still be able to
+            # draft the alert its rules raised. Drafts still count against the tool-call budget.
             reason = "wall-time budget exceeded"
         if reason:
             self._audit("tool.budget_exceeded", patient_key, {"tool": tool, "reason": reason})
@@ -216,7 +222,16 @@ class ToolGateway:
                 detail,
             )
         stored = action.model_copy(
-            deep=True, update={"state": ActionState.PROPOSED, "decided_by": None, "decided_at": None}
+            deep=True,
+            update={
+                "state": ActionState.PROPOSED,
+                "decided_by": None,
+                "decided_at": None,
+                "decision_reason": None,
+                "original_payload": None,
+                "edited_by": None,
+                "rationale_struck": 0,
+            },
         )
         self.drafts.append(stored)
         self._audit(

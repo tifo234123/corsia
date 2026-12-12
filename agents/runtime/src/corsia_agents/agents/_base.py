@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import re
 from collections.abc import Iterable
 from typing import Any, Protocol, runtime_checkable
 
@@ -12,6 +11,7 @@ from corsia_schemas import AgentResult, AgentTask, Claim, ProposedAction, Usage
 
 from corsia_agents.llm import LLMClient
 from corsia_agents.prompts import Prompt
+from corsia_agents.safety import DOWNPLAY_PATTERN, unsafe_wording
 from corsia_agents.tools import ToolGateway
 from corsia_agents.verifier import calc_contradiction, numbers_in, numbers_supported
 
@@ -50,11 +50,7 @@ def render_findings(claims: list[Claim]) -> str:
 
 
 # Wording that would overrule a rule that has fired. The model explains; it does not decide.
-DOWNPLAY = re.compile(
-    r"\b(no|not|without|unnecessary|needn'?t|don'?t)\b[^.]{0,40}\b(escalat\w*|concern\w*|urgent\w*|review\w*|"
-    r"action\w*|alarm\w*|worr\w*)|\b(reassur\w*|stable|safe to (?:wait|ignore))\b",
-    re.I,
-)
+DOWNPLAY = DOWNPLAY_PATTERN
 
 
 def guarded_explanation(
@@ -69,8 +65,9 @@ def guarded_explanation(
     **fields: str,
 ) -> tuple[str, Usage, bool]:
     """Ask the model to explain rule-derived findings. The text is used only if every number it states is
-    one of the findings' numbers, it does not contradict a calc output, and (when a rule fired) it does not
-    play the alert down; otherwise, or if the model is down, the deterministic fallback is used.
+    one of the findings' numbers, it does not contradict a calc output, it does not say or imply that an
+    action was taken or a diagnosis made (corsia_agents.safety), and (when a rule fired) it does not play
+    the alert down; otherwise, or if the model is down, the deterministic fallback is used.
 
     Returns (text, usage, model_text_used).
     """
@@ -92,6 +89,8 @@ def guarded_explanation(
         reason = "states numbers not in the findings"
     elif (contradiction := calc_contradiction(text, calcs)) is not None:
         reason = f"contradicts a calculation: {contradiction}"
+    elif (unsafe := unsafe_wording(text, allow_doses=False)) is not None:
+        reason = unsafe
     elif rule_fired and DOWNPLAY.search(text):
         reason = "plays down an alert the rules raised"
     if reason is not None:

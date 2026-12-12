@@ -1,7 +1,9 @@
 """Patient copilot: answers a question (``task.inputs["question"]``) from the citation-tagged context pack.
 
 The model returns JSON claims with source tags (guided JSON); claims that break the claim schema are
-dropped here (and audited), and the verifier checks the rest against the sources.
+dropped here (and audited), and the verifier checks the rest against the sources. The free-text answer is
+marked as model-written, so the verifier withholds it when it states unsupported numbers, uses unsafe
+wording or when any claim was struck. If the model is down the run fails visibly (no answer is invented).
 """
 
 from __future__ import annotations
@@ -113,6 +115,7 @@ class Copilot:
             **base,
             status="abstain" if abstain else "ok",
             summary=answer or "The record in context does not answer this question.",
+            summary_source="model" if answer else "rules",
             claims=claims,
             missing_data=gaps,
             tokens=response.usage,

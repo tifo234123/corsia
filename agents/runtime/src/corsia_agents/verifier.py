@@ -8,8 +8,17 @@
    match within the claim's stated precision, with known unit conversions); a calculation claim's
    headline number and risk band equal the calc output.
 
-A claim that fails any step is struck. PASS = nothing struck; PARTIAL = some struck, some survive;
-FAIL = claims existed and none survived, or the result itself is an error.
+4. Safety wording (plan §3.6 step 5) on interpretation and recommendation claims: nothing that says the
+   AI ordered, sent or confirmed something, no definitive-diagnosis wording, no dose advice in
+   recommendations.
+
+Every claim must cite something (``SafetyConfig.require_citations_for_all_claims``), and the number check
+applies to every claim kind, not only facts. A claim that fails any step is struck. PASS = nothing struck;
+PARTIAL = some struck, some survive; FAIL = claims existed and none survived, or the result is an error.
+
+The free-text summary is checked too when the model wrote it: it is withheld (``summary_withheld``) if it
+uses unsafe wording, states a number that no surviving claim or its sources support, or (by default) if
+any claim was struck, since the narrative may rest on it.
 """
 
 from __future__ import annotations
@@ -29,6 +38,7 @@ from corsia_agents.fhir import (
     parse_ref,
     patient_key_of,
 )
+from corsia_agents.safety import unsafe_wording
 from corsia_agents.tools import ToolGateway
 
 Judge = Callable[[Claim, list[Any]], bool]
@@ -245,6 +255,12 @@ def _check_claim(claim: Claim, gw: ToolGateway, patient_key: str | None) -> tupl
         Claim.model_validate(claim.model_dump())
     except ValueError as exc:
         return f"schema: {str(exc).splitlines()[-1].strip() or 'invalid claim'}", []
+    if not claim.citations and gw.safety.require_citations_for_all_claims:
+        return f"{claim.kind.value} claim cites no source", []
+    if claim.kind in (ClaimKind.INTERPRETATION, ClaimKind.RECOMMENDATION):
+        unsafe = unsafe_wording(claim.text, allow_doses=claim.kind is not ClaimKind.RECOMMENDATION)
+        if unsafe is not None:
+            return f"safety: {unsafe}", []
     # Step 2: citations resolve, are visible and current.
     resolved, reason = _resolve(claim, gw, patient_key)
     if resolved is None:
@@ -254,15 +270,34 @@ def _check_claim(claim: Claim, gw: ToolGateway, patient_key: str | None) -> tupl
     fhir_numbers = [n for res in resolved.fhir for n in _fhir_numbers(res)]
     if claim.kind is ClaimKind.CALCULATION:
         return _check_calc_claim(claim, resolved.calcs, fhir_numbers), sources
-    if claim.kind is ClaimKind.FACT:
-        pool = list(fhir_numbers)
-        for run in resolved.calcs:
-            _numeric_leaves(run.output, pool)
-            _numeric_leaves(run.inputs, pool)
-        bad = [n for n in numbers_in(claim.text) if not any(n.matches(c) for c in pool)]
-        if bad:
-            return f"number {bad[0].value:g} does not appear in the cited source", sources
+    # Facts, interpretations and recommendations alike: every number must be in a cited source.
+    pool = list(fhir_numbers)
+    for run in resolved.calcs:
+        _numeric_leaves(run.output, pool)
+        _numeric_leaves(run.inputs, pool)
+    bad = [n for n in numbers_in(claim.text) if not any(n.matches(c) for c in pool)]
+    if bad:
+        return f"number {bad[0].value:g} does not appear in the cited source", sources
     return None, sources
+
+
+def _summary_problem(
+    result: AgentResult, surviving: list[Claim], pool: list[float], struck: bool, gw: ToolGateway
+) -> str | None:
+    """Why a model-written summary must be withheld, or None."""
+    text = result.summary or ""
+    if result.summary_source != "model" or not text.strip():
+        return None
+    unsafe = unsafe_wording(text, allow_doses=True)
+    if unsafe is not None:
+        return f"summary: {unsafe}"
+    allowed = list(pool) + [n.value for c in surviving for n in numbers_in(c.text)]
+    bad = [n for n in numbers_in(text) if not any(n.matches(c) for c in allowed)]
+    if bad:
+        return f"summary: number {bad[0].value:g} is not supported by any verified claim"
+    if struck and gw.safety.withhold_model_summary_when_claims_struck:
+        return "summary: written by the model and some of the run's claims were struck"
+    return None
 
 
 def verify(
@@ -270,11 +305,22 @@ def verify(
 ) -> Verdict:
     """Check every claim of `result` for the principal behind `gw`. Never raises for a bad claim."""
     if result.status == "error":
-        return Verdict(verdict=VerdictKind.FAIL, reasons=[f"agent run failed: {result.summary or 'error'}"])
+        return Verdict(
+            verdict=VerdictKind.FAIL,
+            reasons=[f"agent run failed: {result.summary or 'error'}"],
+            summary_withheld=True,
+        )
     if not result.claims:
-        return Verdict(verdict=VerdictKind.PASS, reasons=["no claims to verify"])
+        problem = _summary_problem(result, [], [], False, gw)
+        return Verdict(
+            verdict=VerdictKind.PASS,
+            reasons=["no claims to verify", *([problem] if problem else [])],
+            summary_withheld=problem is not None,
+        )
     struck: list[int] = []
     reasons: list[str] = []
+    pool: list[float] = []
+    surviving: list[Claim] = []
     for i, claim in enumerate(result.claims):
         reason, sources = _check_claim(claim, gw, patient_key)
         if reason is None and judge is not None:
@@ -286,13 +332,28 @@ def verify(
         if reason is not None:
             struck.append(i)
             reasons.append(f"claim {i}: {reason}")
+        else:
+            surviving.append(claim)
+            for source in sources:
+                if isinstance(source, dict):
+                    pool.extend(_fhir_numbers(source))
+                else:
+                    _numeric_leaves(getattr(source, "output", {}), pool)
     if not struck:
         kind = VerdictKind.PASS
     elif len(struck) == len(result.claims):
         kind = VerdictKind.FAIL
     else:
         kind = VerdictKind.PARTIAL
-    return Verdict(verdict=kind, struck_claims=struck, reasons=reasons)
+    problem = _summary_problem(result, surviving, pool, bool(struck), gw)
+    if problem is not None:
+        reasons.append(problem)
+    return Verdict(
+        verdict=kind,
+        struck_claims=struck,
+        reasons=reasons,
+        summary_withheld=problem is not None or kind is VerdictKind.FAIL,
+    )
 
 
 def surviving_claims(result: AgentResult, verdict: Verdict) -> list[Claim]:

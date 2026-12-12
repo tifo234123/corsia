@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,7 @@ from corsia_agents.tools import ToolGateway
 from corsia_schemas import AgentTask, Principal, Role
 
 FIXTURES = Path(__file__).parent / "fixtures"
+CLINICAL_NOW = datetime.fromisoformat("2026-12-11T09:00:00+01:00")
 WARD = "IM2"
 OWN_TEAM = frozenset({"rossi-maria", "conti-anna", "edge-patient"})
 
@@ -82,7 +84,12 @@ def task() -> Callable[..., AgentTask]:
         agent: str, principal: Principal, patient_key: str | None = "rossi-maria", **inputs
     ) -> AgentTask:
         return AgentTask(
-            agent=agent, intent=agent, patient_key=patient_key, principal=principal, inputs=inputs
+            agent=agent,
+            intent=agent,
+            patient_key=patient_key,
+            principal=principal,
+            inputs=inputs,
+            as_of=CLINICAL_NOW,  # the fixtures' "now": vitals at 08:00 are current
         )
 
     return make

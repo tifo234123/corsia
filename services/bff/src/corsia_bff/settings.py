@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import dataclasses
 import os
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
+
+from corsia_agents.safety import DEFAULT_SAFETY, SafetyConfig
+from corsia_schemas import Risk
 
 # Dev step-up PINs. Synthetic users only; override with CORSIA_DEV_PINS="dr.ferri:1111,rn.esposito:2222".
 DEFAULT_DEV_PINS = {
@@ -33,6 +38,26 @@ def _parse_pins(raw: str) -> dict[str, str]:
     return pins
 
 
+def _parse_safety(env: dict[str, str] | os._Environ[str]) -> SafetyConfig:
+    """``CORSIA_SAFETY_<FIELD>`` overrides for SafetyConfig (risk fields: low/medium/high/none).
+
+    Each one is a clinical-governance setting; see docs/safety/human-decisions.md before changing it.
+    """
+    changes: dict[str, object] = {}
+    for f in dataclasses.fields(SafetyConfig):
+        raw = env.get(f"CORSIA_SAFETY_{f.name.upper()}", "").strip()
+        if not raw or f.name == "min_risk_by_kind":
+            continue
+        default = getattr(DEFAULT_SAFETY, f.name)
+        if isinstance(default, bool):
+            changes[f.name] = raw.lower() in ("1", "true", "yes", "on")
+        elif isinstance(default, float):
+            changes[f.name] = float(raw)
+        else:  # Risk | None
+            changes[f.name] = None if raw.lower() == "none" else Risk(raw.lower())
+    return dataclasses.replace(DEFAULT_SAFETY, **changes)
+
+
 @dataclass(frozen=True)
 class Settings:
     env: str = "dev"
@@ -51,6 +76,17 @@ class Settings:
     pin_lockout_seconds: int = 300
     agent_max_tool_calls: int = 60
     sse_heartbeat_seconds: float = 15.0
+    safety: SafetyConfig = DEFAULT_SAFETY
+    """Human-oversight settings (corsia_agents.safety). Defaults are the safe choice."""
+    disabled_agents: frozenset[str] = frozenset()
+    """Kill switch: agents switched off (``CORSIA_DISABLED_AGENTS=copilot,results_reader`` or ``*``).
+    Deterministic scores and the NEWS2 alert flag keep working; the UI is told the AI is off."""
+    clinical_now: datetime | None = None
+    """Fixed clinical clock for demos on dated synthetic data (``CORSIA_CLINICAL_NOW``). Refused in
+    production, where staleness is always measured against the real clock."""
+    unresolved_ward_read: bool = False
+    """Whether a patient whose ward cannot be resolved (no current bed) is readable outside the care team.
+    False fails closed: only the care team sees them."""
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -59,6 +95,7 @@ class Settings:
         data = e.get("CORSIA_DATA_DIR", "").strip()
         pins = _parse_pins(e.get("CORSIA_DEV_PINS", ""))
         origins = tuple(o.strip() for o in e.get("CORSIA_CORS_ORIGINS", "").split(",") if o.strip())
+        clock = e.get("CORSIA_CLINICAL_NOW", "").strip()
         return cls(
             env=e.get("CORSIA_ENV", "dev").strip() or "dev",
             auth_mode=e.get("CORSIA_AUTH_MODE", "dev").strip() or "dev",
@@ -69,4 +106,13 @@ class Settings:
             oidc_issuer=e.get("CORSIA_OIDC_ISSUER", "").strip() or None,
             cors_origins=origins or ("http://localhost:5173",),
             dev_pins=pins or dict(DEFAULT_DEV_PINS),
+            safety=_parse_safety(e),
+            disabled_agents=frozenset(
+                a.strip() for a in e.get("CORSIA_DISABLED_AGENTS", "").split(",") if a.strip()
+            ),
+            clinical_now=datetime.fromisoformat(clock) if clock else None,
+            unresolved_ward_read=e.get("CORSIA_UNRESOLVED_WARD_READ", "").strip().lower() in ("1", "true"),
         )
+
+    def agent_enabled(self, name: str) -> bool:
+        return "*" not in self.disabled_agents and name not in self.disabled_agents

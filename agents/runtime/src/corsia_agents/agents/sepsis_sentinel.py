@@ -4,9 +4,17 @@ Rules decide, the model explains: NEWS2 and qSOFA come from the score engine via
 fires on the RCP thresholds below (NEWS2 >= 5, or any single parameter scoring 3). Only then is the LLM
 asked, and only to write the explanation. It proposes a MESSAGE to the doctor and, at NEWS2 >= 7, a
 draft sepsis-review ORDER set (investigations only: no medications, no doses). Nothing is executed.
+
+A score below the threshold is only reported as "no escalation by rule" when the readings form a current
+set (newest within ``max_vitals_age_hours`` of the run's clock, all within ``max_vitals_spread_hours`` of
+each other); otherwise the result says it could not check, never that the patient is fine. An alert fires
+whatever the age of the data. SpO2 scale 2 counts only when recorded on the chart, unless the hospital
+allows a per-run override (then it is stated in the result and audited).
 """
 
 from __future__ import annotations
+
+from datetime import UTC, datetime
 
 from corsia_schemas import (
     ActionKind,
@@ -94,8 +102,22 @@ class SepsisSentinel:
                 )
             )
 
-        # SpO2 scale 2 is a clinician's decision recorded on the SpO2 Observation; a task may also pass it.
-        spo2_scale = 2 if task.inputs.get("spo2_scale") == 2 else snap.spo2_scale
+        assumptions = list(snap.assumptions)
+        # SpO2 scale 2 lowers SpO2 scores: it is a clinician's decision recorded on the SpO2 Observation.
+        spo2_scale = snap.spo2_scale
+        if task.inputs.get("spo2_scale") == 2 and spo2_scale != 2:
+            if gw.safety.allow_request_spo2_scale_override:
+                spo2_scale = 2
+                assumptions.append(
+                    f"SpO2 scale 2 was requested for this run by user:{task.principal.user_id}; "
+                    "it is not recorded on the chart"
+                )
+                gw.note("spo2_scale_override", {"applied": True})
+            else:
+                assumptions.append(
+                    "A request to use SpO2 scale 2 was ignored: only a scale recorded on the chart counts"
+                )
+                gw.note("spo2_scale_override", {"applied": False})
         inputs = snap.news2_inputs(spo2_scale)
         if inputs is None:
             return AgentResult(
@@ -130,7 +152,7 @@ class SepsisSentinel:
                 )
             )
         claims = calc_claims + facts
-        assumptions = list(snap.assumptions)
+        currency = _currency_problem(snap, task, gw)
 
         # The decision. Rules only; the model is not consulted.
         reasons = []
@@ -139,21 +161,34 @@ class SepsisSentinel:
         if ALERT_ON_RED_SCORE and red:
             reasons.append("a single parameter scores 3 (red score)")
         if not reasons:
+            if currency is not None:
+                # Never reassure from old or mixed readings: say the check could not be done.
+                return AgentResult(
+                    **base,
+                    status="insufficient_data",
+                    claims=claims,
+                    missing_data=[*assumptions, f"a current, complete set of observations ({currency})"],
+                    summary=f"NEWS2 {total} ({risk} risk) is below the alert threshold, but {currency}, "
+                    "so this is not a current assessment. Record a full set of observations.",
+                )
             return AgentResult(
                 **base,
                 status="ok",
                 claims=claims,
                 missing_data=assumptions,
-                summary=f"NEWS2 {total} ({risk} risk): below the alert threshold and no red score. "
-                "No escalation by rule; routine observations continue.",
+                summary=f"NEWS2 {total} ({risk} risk) from observations at {_newest_text(snap)}: below "
+                "the alert threshold and no red score. No escalation by rule; clinical judgement decides "
+                "the next steps.",
             )
+        if currency is not None:
+            assumptions.append(f"Alert raised although {currency}")
 
         rule = "; ".join(reasons)
         fallback = (
             f"Alert raised by rule: {rule}. NEWS2 {total} ({risk} risk). "
             "Contributing observations are listed with their sources."
         )
-        explanation, usage, _ = guarded_explanation(
+        explanation, usage, model_used = guarded_explanation(
             gw, llm, SEPSIS_EXPLAIN, claims, fallback, calcs=calcs, rule_fired=True, rule=rule
         )
 
@@ -209,4 +244,31 @@ class SepsisSentinel:
             proposed_actions=actions,
             missing_data=assumptions,
             tokens=usage,
+            summary_source="model" if model_used else "rules",
         )
+
+
+def _reading_times(snap) -> list[datetime | None]:
+    return [r.when for name in NEWS2_PARAMS if (r := snap.readings.get(name)) is not None]
+
+
+def _newest_text(snap) -> str:
+    times = [t for t in _reading_times(snap) if t is not None]
+    return max(times).astimezone(UTC).strftime("%Y-%m-%d %H:%M UTC") if times else "an unknown time"
+
+
+def _currency_problem(snap, task: AgentTask, gw: ToolGateway) -> str | None:
+    """Why the readings are not a current, coherent set, or None."""
+    times = _reading_times(snap)
+    if not times or any(t is None for t in times):
+        return "some readings have no recorded time"
+    known = [t for t in times if t is not None]
+    newest, oldest = max(known), min(known)
+    now = task.as_of or datetime.now(UTC)
+    age_h = (now - newest).total_seconds() / 3600
+    spread_h = (newest - oldest).total_seconds() / 3600
+    if age_h > gw.safety.max_vitals_age_hours:
+        return f"the newest observation is {age_h:.0f} h old"
+    if spread_h > gw.safety.max_vitals_spread_hours:
+        return f"the readings were taken up to {spread_h:.0f} h apart"
+    return None

@@ -16,10 +16,11 @@ from uuid import UUID
 
 from corsia_agents import policy
 from corsia_agents.audit import AuditLog
+from corsia_agents.feedback import DisagreementStore
 from corsia_agents.llm import LLMClient
 from corsia_agents.orchestrator import ActionStore
 from corsia_agents.store import FhirStore
-from corsia_schemas import Principal, ProposedAction, Role
+from corsia_schemas import AgentResult, Principal, ProposedAction, Role, Verdict
 from fastapi import Depends, HTTPException, Request, status
 
 from corsia_bff.auth import Authenticator
@@ -73,6 +74,20 @@ class ActionMeta:
     run_status: str
 
 
+@dataclass(frozen=True)
+class RunRecord:
+    """A finished agent run, kept so clinicians can refer to it (e.g. to record disagreement)."""
+
+    result: AgentResult
+    verdict: Verdict
+    patient_key: str
+    requested_by: str
+
+
+MAX_KEPT_RUNS = 2000
+UNRESOLVED_WARD = "__unresolved__"
+
+
 @dataclass
 class AppState:
     settings: Settings
@@ -85,6 +100,21 @@ class AppState:
     authenticator: Authenticator
     pins: PinGate
     action_meta: dict[UUID, ActionMeta] = field(default_factory=dict)
+    runs: dict[UUID, RunRecord] = field(default_factory=dict)
+    disagreements: DisagreementStore = field(default_factory=DisagreementStore)
+
+    def ward_of(self, patient_key: str) -> str | None:
+        """The patient's ward for the read policy. Unresolved fails closed unless configured otherwise:
+        a patient with no current bed is then visible to their care team only."""
+        ward = self.ward.ward_of(patient_key)
+        if ward is None and not self.settings.unresolved_ward_read:
+            return UNRESOLVED_WARD
+        return ward
+
+    def keep_run(self, record: RunRecord) -> None:
+        self.runs[record.result.task_id] = record
+        while len(self.runs) > MAX_KEPT_RUNS:
+            self.runs.pop(next(iter(self.runs)))
 
 
 def get_state(request: Request) -> AppState:
@@ -137,7 +167,7 @@ def require_patient_level(state: AppState, p: Principal, what: str) -> None:
 
 def require_read(state: AppState, p: Principal, patient_key: str, what: str) -> None:
     require_patient_level(state, p, what)
-    if not policy.can_read(p, patient_key, patient_ward=state.ward.ward_of(patient_key)):
+    if not policy.can_read(p, patient_key, patient_ward=state.ward_of(patient_key)):
         raise deny(state, p, what, patient_key, "not permitted to read this patient")
 
 
@@ -150,7 +180,7 @@ def require_draft(state: AppState, p: Principal, patient_key: str, what: str) ->
 def can_read(state: AppState, p: Principal, patient_key: str | None) -> bool:
     if patient_key is None or p.role is Role.DIRECTOR:
         return False
-    return policy.can_read(p, patient_key, patient_ward=state.ward.ward_of(patient_key))
+    return policy.can_read(p, patient_key, patient_ward=state.ward_of(patient_key))
 
 
 def require_approve(state: AppState, p: Principal, action: ProposedAction) -> None:
@@ -175,3 +205,24 @@ def require_reject(state: AppState, p: Principal, action: ProposedAction) -> Non
             f"{p.role.value} may not reject this {action.kind.value}",
             {"action_id": str(action.action_id)},
         )
+
+
+def require_agent_enabled(state: AppState, p: Principal, agent: str, patient_key: str | None) -> None:
+    """Kill switch: an agent switched off answers 503 with an explicit 'AI unavailable' state."""
+    if state.settings.agent_enabled(agent):
+        return
+    state.audit.append(
+        actor=actor(p),
+        action="agent.run.disabled",
+        patient_key=patient_key,
+        detail={"agent": agent},
+    )
+    raise HTTPException(
+        status.HTTP_503_SERVICE_UNAVAILABLE,
+        {
+            "ai_status": "disabled",
+            "agent": agent,
+            "message": f"The AI agent {agent!r} is switched off. Deterministic scores and rule-based "
+            "alerts are not affected; use the chart directly.",
+        },
+    )

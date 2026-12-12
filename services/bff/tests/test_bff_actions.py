@@ -28,8 +28,10 @@ def _inject(state, kind: ActionKind, patient: str, title: str = "test action") -
     return action
 
 
-def _approve(client, action_id, user, pin):
-    return client.post(f"/api/actions/{action_id}/approve", json={"pin": pin}, headers=h(user))
+def _approve(client, action_id, user, pin, **extra):
+    # evidence_viewed: the UI sends it once the approver has opened the evidence (needed for high risk)
+    body = {"pin": pin, "evidence_viewed": True, **extra}
+    return client.post(f"/api/actions/{action_id}/approve", json=body, headers=h(user))
 
 
 def test_agent_list(client):
@@ -114,9 +116,13 @@ def test_reject_needs_reason_and_is_audited(client, state):
     url = f"/api/actions/{action.action_id}/reject"
     assert client.post(url, json={"reason": ""}, headers=h(FERRI)).status_code == 422
     assert client.post(url, json={"reason": "already booked"}, headers=h(VITALE)).status_code == 403
-    r = client.post(url, json={"reason": "already booked for 11:30"}, headers=h(FERRI))
+    # an order is high risk: dismissing it needs the PIN as well as the reason
+    assert client.post(url, json={"reason": "already booked for 11:30"}, headers=h(FERRI)).status_code == 403
+    r = client.post(url, json={"reason": "already booked for 11:30", "pin": PINS[FERRI]}, headers=h(FERRI))
     assert r.status_code == 200 and r.json()["state"] == "rejected"
-    assert client.post(url, json={"reason": "again"}, headers=h(FERRI)).status_code == 409
+    assert r.json()["decision_reason"] == "already booked for 11:30"
+    again = {"reason": "again", "pin": PINS[FERRI]}
+    assert client.post(url, json=again, headers=h(FERRI)).status_code == 409
     assert client.get("/api/actions?state=rejected", headers=h(FERRI)).json()["actions"]
     assert any("reject" in e.action for e in state.audit.events(patient_key=ROSSI))
 

@@ -1,8 +1,9 @@
 """In-process event bus and its Server-Sent Events stream.
 
-Event types: ``agent.run``, ``action.proposed``, ``action.decided``. Each event carries the patient it is
-about; the stream only delivers events for patients the subscriber may read (corsia_agents.policy), so
-SSE can never leak another team's or another ward's activity. Payloads hold ids and short titles only.
+Event types: ``agent.run``, ``action.proposed``, ``action.decided``, ``ai.disagreement``. Each event carries
+the patient it is about; the stream only delivers events for patients the subscriber may read
+(corsia_agents.policy), so SSE can never leak another team's or another ward's activity.
+Payloads hold ids and short titles only.
 
 Sync route handlers publish from worker threads, so the bus is a lock-protected ring buffer with a
 monotonically increasing id; subscribers poll it. Good enough for one dev process; production would use
@@ -21,7 +22,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-EVENT_TYPES = ("agent.run", "action.proposed", "action.decided")
+EVENT_TYPES = ("agent.run", "action.proposed", "action.decided", "ai.disagreement")
 
 
 @dataclass(frozen=True)

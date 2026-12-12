@@ -143,6 +143,8 @@ class ActionStore:                    # the approval gate
     def approve(self, action_id: UUID, *, principal: Principal, pin_ok: bool, audit: AuditLog) -> ProposedAction
     def reject(self, action_id: UUID, *, principal: Principal, reason: str, audit: AuditLog) -> ProposedAction
     # approve requires can_approve and pin_ok when requires_pin; agents can never call approve
+    # Human decision rights (risk floors, evidence review, edit-before-approve, batch limits, reasons,
+    # disagreement, fail-safe outputs): docs/safety/human-decisions.md and corsia_agents.safety.
 ```
 
 ## C. `corsia_bff` + synthetic data + compose

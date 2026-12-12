@@ -3,7 +3,11 @@
 Rules encoded here, not just documented:
 - a `fact` or `calculation` claim must carry at least one citation;
 - a `calculation` claim must cite a `calc` run (the model never does clinical arithmetic);
-- proposed actions are never executed by an agent: they only move to `approved` through a person.
+- proposed actions are never executed by an agent: they only move to `approved` through a person;
+- every agent output is a draft for human review (`AgentResult.review_status`), says whether the model
+  was used or unavailable (`model_status`), and carries its bundle version;
+- a clinician can record disagreement with any AI output (`Disagreement`); it is audited and shown to
+  the next reader (docs/safety/human-decisions.md).
 """
 
 from __future__ import annotations
@@ -94,6 +98,8 @@ class AgentTask(BaseModel):
     purpose_of_use: PurposeOfUse = "TREAT"
     inputs: dict[str, Any] = Field(default_factory=dict)
     deadline: datetime | None = None
+    as_of: datetime | None = None
+    """The clinical "now" for staleness checks. None = the real clock (always, in production)."""
 
 
 class ActionKind(StrEnum):
@@ -117,6 +123,13 @@ class Risk(StrEnum):
     HIGH = "high"
 
 
+RISK_ORDER: dict[Risk, int] = {Risk.LOW: 0, Risk.MEDIUM: 1, Risk.HIGH: 2}
+
+
+def risk_at_least(risk: Risk, floor: Risk) -> bool:
+    return RISK_ORDER[risk] >= RISK_ORDER[floor]
+
+
 class ProposedAction(BaseModel):
     """A draft. Agents create these; only a person can approve them (the approval gate)."""
 
@@ -131,6 +144,13 @@ class ProposedAction(BaseModel):
     state: ActionState = ActionState.PROPOSED
     decided_by: str | None = None
     decided_at: datetime | None = None
+    decision_reason: str | None = None
+    """Why a person rejected the draft (required), or an optional note on an approval."""
+    original_payload: dict[str, Any] | None = None
+    """The AI's draft payload when the approver edited it before approving (the edit is audited)."""
+    edited_by: str | None = None
+    rationale_struck: int = 0
+    """Rationale claims removed because the verifier struck them."""
 
 
 class Usage(BaseModel):
@@ -139,6 +159,11 @@ class Usage(BaseModel):
 
 
 ResultStatus = Literal["ok", "insufficient_data", "abstain", "error"]
+ModelStatus = Literal["used", "not_used", "unavailable", "output_rejected"]
+"""Whether the language model contributed text: used; not needed (rules only); unavailable (down, slow
+or over budget: deterministic fallback shown); or its output was rejected by a safety check."""
+SummarySource = Literal["rules", "model"]
+REVIEW_STATUS = "ai_draft_needs_human_review"
 
 
 class AgentResult(BaseModel):
@@ -152,6 +177,14 @@ class AgentResult(BaseModel):
     missing_data: list[str] = Field(default_factory=list)
     tool_trace_id: str | None = None
     tokens: Usage = Field(default_factory=Usage)
+    model_status: ModelStatus = "not_used"
+    """Set by the runtime from the run's trace, not by the agent."""
+    summary_source: SummarySource = "rules"
+    """Who wrote `summary`: deterministic rules/templates, or the model."""
+    notices: list[str] = Field(default_factory=list)
+    """Runtime notices for the reader (e.g. the model was unavailable, the run went over its budget)."""
+    review_status: Literal["ai_draft_needs_human_review"] = REVIEW_STATUS
+    """Always a draft: nothing an agent returns is a decision."""
 
 
 class VerdictKind(StrEnum):
@@ -165,6 +198,34 @@ class Verdict(BaseModel):
     struck_claims: list[int] = Field(default_factory=list)
     """Indexes of claims removed because their sources did not support them."""
     reasons: list[str] = Field(default_factory=list)
+    summary_withheld: bool = False
+    """True when the free-text summary must not be shown (unverifiable numbers, unsafe wording, or a
+    model-written summary whose claims were partly struck)."""
+
+
+DisagreementTarget = Literal["claim", "summary", "action"]
+
+
+class Disagreement(BaseModel):
+    """A clinician's recorded disagreement with an AI output. Audited, never penalised, shown to the
+    next reader of that patient's AI output."""
+
+    model_config = ConfigDict(frozen=True)
+
+    disagreement_id: UUID = Field(default_factory=uuid4)
+    patient_key: str
+    task_id: UUID | None = None
+    action_id: UUID | None = None
+    agent: str | None = None
+    bundle_version: str | None = None
+    target: DisagreementTarget
+    claim_index: int | None = None
+    ai_text: str
+    """The AI text disagreed with, copied at the time (claims are not stored elsewhere)."""
+    reason: str = Field(min_length=1, max_length=1000)
+    user_id: str
+    role: Role
+    at: datetime
 
 
 class AuditEvent(BaseModel):
@@ -182,7 +243,31 @@ class AuditEvent(BaseModel):
 
 
 __all__ = [
-    "ActionKind", "ActionState", "AgentResult", "AgentTask", "AuditEvent", "Claim", "ClaimKind",
-    "Confidence", "Principal", "Priority", "ProposedAction", "PurposeOfUse", "ResultStatus", "Risk",
-    "Role", "SourceKind", "SourceRef", "Usage", "Verdict", "VerdictKind",
+    "REVIEW_STATUS",
+    "RISK_ORDER",
+    "ActionKind",
+    "ActionState",
+    "AgentResult",
+    "AgentTask",
+    "AuditEvent",
+    "Claim",
+    "ClaimKind",
+    "Confidence",
+    "Disagreement",
+    "DisagreementTarget",
+    "ModelStatus",
+    "Principal",
+    "Priority",
+    "ProposedAction",
+    "PurposeOfUse",
+    "ResultStatus",
+    "Risk",
+    "Role",
+    "SourceKind",
+    "SourceRef",
+    "SummarySource",
+    "Usage",
+    "Verdict",
+    "VerdictKind",
+    "risk_at_least",
 ]

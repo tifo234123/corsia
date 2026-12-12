@@ -207,5 +207,9 @@ def _add_labs(pack: ContextPack, labs: list[dict], max_codes: int) -> None:
                 text += f"; earliest {fmt_num(first_value)} {first_unit}".rstrip() + f" ({_when(first)})"
                 refs.append(_fhir_ref(first))
         pack.add("LABS", text, refs)
+    if len(ordered) > max_codes:
+        # Never let a truncated context look complete: the model must know results were left out.
+        left_out = [display(g[0].get("code"), "lab") for g in ordered[max_codes:]]
+        pack.add("GAPS", f"{len(left_out)} older laboratory tests not included here: {', '.join(left_out)}")
     if not any(set(LOINC_CREATININE) & set(codes_of(g[0].get("code"))) for g in by_code.values()):
         pack.add("GAPS", "No creatinine result (renal function unknown)")

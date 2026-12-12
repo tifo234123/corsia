@@ -19,7 +19,7 @@ from corsia_bff.auth import Authenticator, DevHeaderAuthenticator, OidcAuthentic
 from corsia_bff.chart import WardIndex
 from corsia_bff.deps import AppState, PinGate
 from corsia_bff.events import EventBus
-from corsia_bff.routes import actions, agents, patients, system
+from corsia_bff.routes import actions, agents, feedback, patients, system
 from corsia_bff.settings import Settings
 
 log = logging.getLogger("corsia_bff")
@@ -56,13 +56,15 @@ def create_app(
     audit: AuditLog | None = None,
 ) -> FastAPI:
     settings = settings or Settings.from_env()
+    if settings.env == "production" and settings.clinical_now is not None:
+        raise RuntimeError("CORSIA_CLINICAL_NOW (a fixed clinical clock) is not allowed in production")
     store = store if store is not None else load_store(settings.data_dir)
     ward = WardIndex(store)
     state = AppState(
         settings=settings,
         store=store,
         audit=audit if audit is not None else AuditLog(settings.audit_path),
-        actions=ActionStore(),
+        actions=ActionStore(settings.safety),
         llm=llm if llm is not None else make_llm(settings),
         bus=EventBus(),
         ward=ward,
@@ -77,7 +79,10 @@ def create_app(
     app = FastAPI(
         title="Corsia BFF",
         version="0.1.0",
-        description="Synthetic data only. Agents draft; people approve. Every endpoint is policy-checked.",
+        description=(
+            "Synthetic data only. Agents draft; people approve. Every endpoint is policy-checked. "
+            "Not a medical device: see docs/safety/human-decisions.md."
+        ),
     )
     app.state.corsia = state
     app.add_middleware(
@@ -87,7 +92,7 @@ def create_app(
         allow_methods=["GET", "POST"],
         allow_headers=["X-Corsia-User", "Content-Type", "Last-Event-ID", "Authorization"],
     )
-    for module in (system, patients, agents, actions):
+    for module in (system, patients, agents, actions, feedback):
         app.include_router(module.router)
 
     @app.get("/healthz", tags=["system"])

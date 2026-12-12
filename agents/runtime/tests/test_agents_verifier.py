@@ -36,7 +36,11 @@ def test_pass_when_every_claim_is_supported(gw):
         result(
             fact("Potassium 4.9 mmol/L (2026-12-11 07:30)", K_ROSSI),
             fact("Creatinine 2.4 mg/dL, up from earlier", CREAT_ROSSI),
-            Claim(text="Renal function is worsening", kind=ClaimKind.INTERPRETATION),
+            Claim(
+                text="Renal function is worsening",
+                kind=ClaimKind.INTERPRETATION,
+                citations=[fhir(CREAT_ROSSI)],
+            ),
         ),
         gw,
         patient_key="rossi-maria",

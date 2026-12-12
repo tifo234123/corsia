@@ -212,6 +212,8 @@ class ResultsReader:
             claim = Claim(text=text, kind=ClaimKind.FACT, citations=refs, confidence=Confidence.HIGH)
             claims.append(claim)
             flag = _flag(rule, value, latest)
+            if rule is None and not latest.get("interpretation"):
+                missing.append(f"{name}: no ward rule and no lab flag, so not assessed")
             if flag:
                 flagged.append((name, flag, claim, rule))
                 claims.append(
@@ -273,11 +275,18 @@ class ResultsReader:
 
         rule_fired = bool(flagged) or bool(aki_stage)
         if not rule_fired:
-            summary = (
-                "No result is outside the lab rule limits and there is no AKI by KDIGO creatinine criteria."
-            )
+            # Say only what was checked: "no AKI" needs a computed stage 0, not missing creatinine.
+            parts = ["No result with a ward rule or lab flag is outside its limits."]
+            if aki_stage == 0:
+                parts.append("No AKI by KDIGO creatinine criteria.")
+            else:
+                parts.append("AKI could not be assessed (see missing data).")
             return AgentResult(
-                **base, status="ok", summary=" ".join([summary, *notes]), claims=claims, missing_data=missing
+                **base,
+                status="ok",
+                summary=" ".join([*parts, *notes]),
+                claims=claims,
+                missing_data=missing,
             )
 
         findings = [c for c in claims if c.kind is not ClaimKind.INTERPRETATION]
@@ -287,7 +296,7 @@ class ResultsReader:
             + "; ".join(filter(None, [flag_text, f"AKI stage {aki_stage}" if aki_stage else ""]))
             + "."
         )
-        summary, usage, _ = guarded_explanation(
+        summary, usage, model_used = guarded_explanation(
             gw, llm, RESULTS_EXPLAIN, findings, fallback, calcs=calcs, rule_fired=True
         )
         critical = any(f.startswith("critical") for _, f, _, _ in flagged) or (aki_stage or 0) >= 3
@@ -314,6 +323,7 @@ class ResultsReader:
             proposed_actions=actions,
             missing_data=missing,
             tokens=usage,
+            summary_source="model" if model_used else "rules",
         )
 
     def _renal(
