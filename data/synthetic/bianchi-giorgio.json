@@ -311,7 +311,7 @@
      "reference": "Patient/bianchi-giorgio"
     },
     "effectiveDateTime": "2026-12-09T07:30:00+01:00",
-    "issued": "2026-12-09T07:30:00+01:00",
+    "issued": "2026-12-09T08:20:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-bianchi-giorgio"
     },
@@ -391,7 +391,7 @@
      "reference": "Patient/bianchi-giorgio"
     },
     "effectiveDateTime": "2026-12-10T07:30:00+01:00",
-    "issued": "2026-12-10T07:30:00+01:00",
+    "issued": "2026-12-10T08:20:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-bianchi-giorgio"
     },
@@ -471,7 +471,7 @@
      "reference": "Patient/bianchi-giorgio"
     },
     "effectiveDateTime": "2026-12-10T18:00:00+01:00",
-    "issued": "2026-12-10T18:00:00+01:00",
+    "issued": "2026-12-10T18:50:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-bianchi-giorgio"
     },
@@ -551,7 +551,7 @@
      "reference": "Patient/bianchi-giorgio"
     },
     "effectiveDateTime": "2026-12-11T07:30:00+01:00",
-    "issued": "2026-12-11T07:30:00+01:00",
+    "issued": "2026-12-11T08:20:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-bianchi-giorgio"
     },
@@ -631,7 +631,7 @@
      "reference": "Patient/bianchi-giorgio"
     },
     "effectiveDateTime": "2026-12-09T07:30:00+01:00",
-    "issued": "2026-12-09T07:30:00+01:00",
+    "issued": "2026-12-09T08:20:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-bianchi-giorgio"
     },
@@ -711,7 +711,7 @@
      "reference": "Patient/bianchi-giorgio"
     },
     "effectiveDateTime": "2026-12-11T07:30:00+01:00",
-    "issued": "2026-12-11T07:30:00+01:00",
+    "issued": "2026-12-11T08:20:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-bianchi-giorgio"
     },

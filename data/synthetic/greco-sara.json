@@ -252,7 +252,7 @@
      "reference": "Patient/greco-sara"
     },
     "effectiveDateTime": "2026-12-05T17:00:00+01:00",
-    "issued": "2026-12-05T17:00:00+01:00",
+    "issued": "2026-12-05T17:50:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-greco-sara"
     },
@@ -332,7 +332,7 @@
      "reference": "Patient/greco-sara"
     },
     "effectiveDateTime": "2026-12-07T06:10:00+01:00",
-    "issued": "2026-12-07T06:10:00+01:00",
+    "issued": "2026-12-07T07:00:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-greco-sara"
     },
@@ -412,7 +412,7 @@
      "reference": "Patient/greco-sara"
     },
     "effectiveDateTime": "2026-12-09T06:10:00+01:00",
-    "issued": "2026-12-09T06:10:00+01:00",
+    "issued": "2026-12-09T07:00:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-greco-sara"
     },
@@ -492,7 +492,7 @@
      "reference": "Patient/greco-sara"
     },
     "effectiveDateTime": "2026-12-11T06:10:00+01:00",
-    "issued": "2026-12-11T06:10:00+01:00",
+    "issued": "2026-12-11T07:00:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-greco-sara"
     },
@@ -557,7 +557,7 @@
        "display": "amoxicillin and beta-lactamase inhibitor"
       }
      ],
-     "text": "amoxicillin/clavulanic"
+     "text": "amoxicillin/clavulanic acid"
     },
     "subject": {
      "reference": "Patient/greco-sara"
@@ -581,10 +581,10 @@
       "doseAndRate": [
        {
         "doseQuantity": {
-         "value": 1,
-         "unit": "g",
+         "value": 875,
+         "unit": "mg",
          "system": "http://unitsofmeasure.org",
-         "code": "g"
+         "code": "mg"
         }
        }
       ],

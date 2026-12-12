@@ -96,7 +96,7 @@
       },
       "status": "active",
       "period": {
-       "start": "2026-12-09T21:15:00+01:00"
+       "start": "2026-12-10T01:45:00+01:00"
       }
      }
     ],
@@ -283,6 +283,134 @@
    }
   },
   {
+   "fullUrl": "http://corsia.local/fhir/Condition/rossi-maria-cond-aki",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "rossi-maria-cond-aki",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "14669001",
+       "display": "Acute kidney injury"
+      }
+     ],
+     "text": "Acute kidney injury"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "onsetDateTime": "2026-12-10T06:10:00+01:00",
+    "recordedDate": "2026-12-10T06:10:00+01:00",
+    "note": [
+     {
+      "text": "KDIGO stage 1 on 10 Dec (creatinine 1.6 mg/dL, baseline 1.0); stage 2 on 11 Dec (2.4 mg/dL)."
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Condition/rossi-maria-cond-sepsis",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "rossi-maria-cond-sepsis",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "provisional"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "91302008",
+       "display": "Sepsis"
+      }
+     ],
+     "text": "Sepsis"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "onsetDateTime": "2026-12-11T02:00:00+01:00",
+    "recordedDate": "2026-12-11T02:00:00+01:00",
+    "note": [
+     {
+      "text": "Source not yet identified (urinary or abdominal suspected). Cultures pending."
+     }
+    ]
+   }
+  },
+  {
    "fullUrl": "http://corsia.local/fhir/AllergyIntolerance/rossi-maria-allergy-penicillin",
    "resource": {
     "resourceType": "AllergyIntolerance",
@@ -322,7 +450,7 @@
     "category": [
      "medication"
     ],
-    "criticality": "high",
+    "criticality": "low",
     "code": {
      "coding": [
       {
@@ -348,6 +476,11 @@
        }
       ],
       "severity": "moderate"
+     }
+    ],
+    "note": [
+     {
+      "text": "Non-urticarial rash with amoxicillin in 2015. No angioedema or anaphylaxis."
      }
     ]
    }
@@ -6203,7 +6336,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 93,
+     "value": 94,
      "unit": "%",
      "system": "http://unitsofmeasure.org",
      "code": "%"
@@ -6309,7 +6442,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 108,
+     "value": 112,
      "unit": "mmHg",
      "system": "http://unitsofmeasure.org",
      "code": "mm[Hg]"
@@ -6362,7 +6495,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 63,
+     "value": 66,
      "unit": "mmHg",
      "system": "http://unitsofmeasure.org",
      "code": "mm[Hg]"
@@ -6415,7 +6548,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 100,
+     "value": 98,
      "unit": "beats/min",
      "system": "http://unitsofmeasure.org",
      "code": "/min"
@@ -6583,7 +6716,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 22,
+     "value": 21,
      "unit": "/min",
      "system": "http://unitsofmeasure.org",
      "code": "/min"
@@ -6641,7 +6774,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 93,
+     "value": 94,
      "unit": "%",
      "system": "http://unitsofmeasure.org",
      "code": "%"
@@ -6747,7 +6880,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 104,
+     "value": 110,
      "unit": "mmHg",
      "system": "http://unitsofmeasure.org",
      "code": "mm[Hg]"
@@ -6800,7 +6933,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 60,
+     "value": 64,
      "unit": "mmHg",
      "system": "http://unitsofmeasure.org",
      "code": "mm[Hg]"
@@ -6853,7 +6986,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 104,
+     "value": 100,
      "unit": "beats/min",
      "system": "http://unitsofmeasure.org",
      "code": "/min"
@@ -6968,7 +7101,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 38.6,
+     "value": 38.2,
      "unit": "°C",
      "system": "http://unitsofmeasure.org",
      "code": "Cel"
@@ -7079,7 +7212,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 92,
+     "value": 94,
      "unit": "%",
      "system": "http://unitsofmeasure.org",
      "code": "%"
@@ -7185,7 +7318,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 101,
+     "value": 108,
      "unit": "mmHg",
      "system": "http://unitsofmeasure.org",
      "code": "mm[Hg]"
@@ -7238,7 +7371,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 58,
+     "value": 63,
      "unit": "mmHg",
      "system": "http://unitsofmeasure.org",
      "code": "mm[Hg]"
@@ -7291,7 +7424,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 108,
+     "value": 104,
      "unit": "beats/min",
      "system": "http://unitsofmeasure.org",
      "code": "/min"
@@ -7406,7 +7539,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 38.7,
+     "value": 38.5,
      "unit": "°C",
      "system": "http://unitsofmeasure.org",
      "code": "Cel"
@@ -7459,7 +7592,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 23,
+     "value": 22,
      "unit": "/min",
      "system": "http://unitsofmeasure.org",
      "code": "/min"
@@ -7517,7 +7650,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 92,
+     "value": 94,
      "unit": "%",
      "system": "http://unitsofmeasure.org",
      "code": "%"
@@ -7623,7 +7756,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 98,
+     "value": 104,
      "unit": "mmHg",
      "system": "http://unitsofmeasure.org",
      "code": "mm[Hg]"
@@ -7676,7 +7809,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 56,
+     "value": 61,
      "unit": "mmHg",
      "system": "http://unitsofmeasure.org",
      "code": "mm[Hg]"
@@ -7729,7 +7862,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 112,
+     "value": 108,
      "unit": "beats/min",
      "system": "http://unitsofmeasure.org",
      "code": "/min"
@@ -7785,16 +7918,16 @@
      "coding": [
       {
        "system": "https://corsia.example/fhir/CodeSystem/acvpu",
-       "code": "C",
-       "display": "New confusion"
+       "code": "A",
+       "display": "Alert"
       },
       {
        "system": "http://snomed.info/sct",
-       "code": "130987000",
-       "display": "Acute confusion"
+       "code": "248234008",
+       "display": "Mentally alert"
       }
      ],
-     "text": "C"
+     "text": "A"
     }
    }
   },
@@ -7844,7 +7977,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 38.9,
+     "value": 38.7,
      "unit": "°C",
      "system": "http://unitsofmeasure.org",
      "code": "Cel"
@@ -8061,7 +8194,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 100,
+     "value": 98,
      "unit": "mmHg",
      "system": "http://unitsofmeasure.org",
      "code": "mm[Hg]"
@@ -8114,7 +8247,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 57,
+     "value": 56,
      "unit": "mmHg",
      "system": "http://unitsofmeasure.org",
      "code": "mm[Hg]"
@@ -8393,7 +8526,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 92,
+     "value": 96,
      "unit": "%",
      "system": "http://unitsofmeasure.org",
      "code": "%"
@@ -8446,7 +8579,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 0,
+     "value": 2,
      "unit": "L/min",
      "system": "http://unitsofmeasure.org",
      "code": "L/min"
@@ -8831,7 +8964,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 93,
+     "value": 96,
      "unit": "%",
      "system": "http://unitsofmeasure.org",
      "code": "%"
@@ -8884,7 +9017,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 0,
+     "value": 2,
      "unit": "L/min",
      "system": "http://unitsofmeasure.org",
      "code": "L/min"
@@ -9269,7 +9402,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 94,
+     "value": 96,
      "unit": "%",
      "system": "http://unitsofmeasure.org",
      "code": "%"
@@ -9322,7 +9455,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 0,
+     "value": 2,
      "unit": "L/min",
      "system": "http://unitsofmeasure.org",
      "code": "L/min"
@@ -9707,7 +9840,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 94,
+     "value": 95,
      "unit": "%",
      "system": "http://unitsofmeasure.org",
      "code": "%"
@@ -10918,6 +11051,70 @@
    }
   },
   {
+   "fullUrl": "http://corsia.local/fhir/ClinicalImpression/rossi-maria-review-20261210-2115",
+   "resource": {
+    "resourceType": "ClinicalImpression",
+    "id": "rossi-maria-review-20261210-2115",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "completed",
+    "code": {
+     "text": "Urgent ward review (NEWS2 5)"
+    },
+    "description": "Ward doctor called by nurse for NEWS2 5 at 21:00: RR 21, SpO2 94% on air, HR 98, 38.3 °C, alert.",
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "effectiveDateTime": "2026-12-10T21:15:00+01:00",
+    "date": "2026-12-10T21:15:00+01:00",
+    "summary": "Febrile, alert, abdomen soft, chest clear; no clear source. Plan: venous lactate and blood tests, paracetamol, continue IV fluids, NEWS2 hourly. Call the doctor at once if NEWS2 reaches 7, any single parameter scores 3, or she becomes confused."
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/ClinicalImpression/rossi-maria-review-20261211-0215",
+   "resource": {
+    "resourceType": "ClinicalImpression",
+    "id": "rossi-maria-review-20261211-0215",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "completed",
+    "code": {
+     "text": "Emergency review (NEWS2 13)"
+    },
+    "description": "Doctor paged 02:00 for NEWS2 13: new confusion, RR 24, SpO2 91% on air, SBP 98, HR 116, 38.9 °C.",
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "effectiveDateTime": "2026-12-11T02:15:00+01:00",
+    "date": "2026-12-11T02:15:00+01:00",
+    "summary": "Likely sepsis, source not yet clear (urinary or abdominal). Oxygen started. Sepsis order set: blood cultures x2 and urine culture before antibiotics, lactate, bloods, 30 mL/kg 0.9% saline, meropenem (penicillin rash, not anaphylaxis). Critical-care outreach informed."
+   }
+  },
+  {
    "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-creatinine-20261114-1020",
    "resource": {
     "resourceType": "Observation",
@@ -10958,7 +11155,7 @@
      "reference": "Patient/rossi-maria"
     },
     "effectiveDateTime": "2026-11-14T10:20:00+01:00",
-    "issued": "2026-11-14T10:20:00+01:00",
+    "issued": "2026-11-14T11:10:00+01:00",
     "valueQuantity": {
      "value": 1.0,
      "unit": "mg/dL",
@@ -11035,7 +11232,7 @@
      "reference": "Patient/rossi-maria"
     },
     "effectiveDateTime": "2026-12-09T21:40:00+01:00",
-    "issued": "2026-12-09T21:40:00+01:00",
+    "issued": "2026-12-09T22:30:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
@@ -11115,12 +11312,92 @@
      "reference": "Patient/rossi-maria"
     },
     "effectiveDateTime": "2026-12-10T06:10:00+01:00",
-    "issued": "2026-12-10T06:10:00+01:00",
+    "issued": "2026-12-10T07:00:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
      "value": 1.6,
+     "unit": "mg/dL",
+     "system": "http://unitsofmeasure.org",
+     "code": "mg/dL"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.5,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      },
+      "high": {
+       "value": 1.1,
+       "unit": "mg/dL",
+       "system": "http://unitsofmeasure.org",
+       "code": "mg/dL"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-creatinine-20261211-0230",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "rossi-maria-creatinine-20261211-0230",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2160-0",
+       "display": "Creatinine [Mass/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Creatinine"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "effectiveDateTime": "2026-12-11T02:30:00+01:00",
+    "issued": "2026-12-11T03:20:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "valueQuantity": {
+     "value": 2.2,
      "unit": "mg/dL",
      "system": "http://unitsofmeasure.org",
      "code": "mg/dL"
@@ -11195,7 +11472,7 @@
      "reference": "Patient/rossi-maria"
     },
     "effectiveDateTime": "2026-12-11T07:30:00+01:00",
-    "issued": "2026-12-11T07:30:00+01:00",
+    "issued": "2026-12-11T08:20:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
@@ -11266,7 +11543,7 @@
       {
        "system": "http://loinc.org",
        "code": "2524-7",
-       "display": "Lactate [Moles/volume] in Venous blood"
+       "display": "Lactate [Moles/volume] in Serum or Plasma"
       }
      ],
      "text": "Lactate"
@@ -11275,7 +11552,7 @@
      "reference": "Patient/rossi-maria"
     },
     "effectiveDateTime": "2026-12-10T22:00:00+01:00",
-    "issued": "2026-12-10T22:00:00+01:00",
+    "issued": "2026-12-10T22:10:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
@@ -11315,10 +11592,10 @@
    }
   },
   {
-   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-lactate-20261211-0341",
+   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-lactate-20261211-0230",
    "resource": {
     "resourceType": "Observation",
-    "id": "rossi-maria-lactate-20261211-0341",
+    "id": "rossi-maria-lactate-20261211-0230",
     "meta": {
      "versionId": "1",
      "lastUpdated": "2026-12-11T09:41:00+01:00",
@@ -11346,7 +11623,7 @@
       {
        "system": "http://loinc.org",
        "code": "2524-7",
-       "display": "Lactate [Moles/volume] in Venous blood"
+       "display": "Lactate [Moles/volume] in Serum or Plasma"
       }
      ],
      "text": "Lactate"
@@ -11354,8 +11631,8 @@
     "subject": {
      "reference": "Patient/rossi-maria"
     },
-    "effectiveDateTime": "2026-12-11T03:41:00+01:00",
-    "issued": "2026-12-11T03:41:00+01:00",
+    "effectiveDateTime": "2026-12-11T02:30:00+01:00",
+    "issued": "2026-12-11T02:45:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
@@ -11395,10 +11672,10 @@
    }
   },
   {
-   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-lactate-20261211-0940",
+   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-lactate-20261211-0440",
    "resource": {
     "resourceType": "Observation",
-    "id": "rossi-maria-lactate-20261211-0940",
+    "id": "rossi-maria-lactate-20261211-0440",
     "meta": {
      "versionId": "1",
      "lastUpdated": "2026-12-11T09:41:00+01:00",
@@ -11426,7 +11703,7 @@
       {
        "system": "http://loinc.org",
        "code": "2524-7",
-       "display": "Lactate [Moles/volume] in Venous blood"
+       "display": "Lactate [Moles/volume] in Serum or Plasma"
       }
      ],
      "text": "Lactate"
@@ -11434,7 +11711,87 @@
     "subject": {
      "reference": "Patient/rossi-maria"
     },
-    "effectiveDateTime": "2026-12-11T09:40:00+01:00",
+    "effectiveDateTime": "2026-12-11T04:40:00+01:00",
+    "issued": "2026-12-11T04:50:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "valueQuantity": {
+     "value": 2.9,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 0.5,
+       "unit": "mmol/L",
+       "system": "http://unitsofmeasure.org",
+       "code": "mmol/L"
+      },
+      "high": {
+       "value": 2.0,
+       "unit": "mmol/L",
+       "system": "http://unitsofmeasure.org",
+       "code": "mmol/L"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "H",
+        "display": "High"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-lactate-20261211-0930",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "rossi-maria-lactate-20261211-0930",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2524-7",
+       "display": "Lactate [Moles/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Lactate"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "effectiveDateTime": "2026-12-11T09:30:00+01:00",
     "issued": "2026-12-11T09:40:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
@@ -11515,7 +11872,7 @@
      "reference": "Patient/rossi-maria"
     },
     "effectiveDateTime": "2026-12-09T21:40:00+01:00",
-    "issued": "2026-12-09T21:40:00+01:00",
+    "issued": "2026-12-09T22:30:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
@@ -11595,7 +11952,7 @@
      "reference": "Patient/rossi-maria"
     },
     "effectiveDateTime": "2026-12-10T06:10:00+01:00",
-    "issued": "2026-12-10T06:10:00+01:00",
+    "issued": "2026-12-10T07:00:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
@@ -11635,10 +11992,10 @@
    }
   },
   {
-   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-crp-20261211-0730",
+   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-crp-20261211-0230",
    "resource": {
     "resourceType": "Observation",
-    "id": "rossi-maria-crp-20261211-0730",
+    "id": "rossi-maria-crp-20261211-0230",
     "meta": {
      "versionId": "1",
      "lastUpdated": "2026-12-11T09:41:00+01:00",
@@ -11674,8 +12031,8 @@
     "subject": {
      "reference": "Patient/rossi-maria"
     },
-    "effectiveDateTime": "2026-12-11T07:30:00+01:00",
-    "issued": "2026-12-11T07:30:00+01:00",
+    "effectiveDateTime": "2026-12-11T02:30:00+01:00",
+    "issued": "2026-12-11T03:20:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
@@ -11755,12 +12112,92 @@
      "reference": "Patient/rossi-maria"
     },
     "effectiveDateTime": "2026-12-10T06:10:00+01:00",
-    "issued": "2026-12-10T06:10:00+01:00",
+    "issued": "2026-12-10T07:00:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
      "value": 4.4,
+     "unit": "mmol/L",
+     "system": "http://unitsofmeasure.org",
+     "code": "mmol/L"
+    },
+    "referenceRange": [
+     {
+      "low": {
+       "value": 3.5,
+       "unit": "mmol/L",
+       "system": "http://unitsofmeasure.org",
+       "code": "mmol/L"
+      },
+      "high": {
+       "value": 5.1,
+       "unit": "mmol/L",
+       "system": "http://unitsofmeasure.org",
+       "code": "mmol/L"
+      }
+     }
+    ],
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+        "code": "N",
+        "display": "Normal"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-potassium-20261211-0230",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "rossi-maria-potassium-20261211-0230",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "2823-3",
+       "display": "Potassium [Moles/volume] in Serum or Plasma"
+      }
+     ],
+     "text": "Potassium"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "effectiveDateTime": "2026-12-11T02:30:00+01:00",
+    "issued": "2026-12-11T03:20:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "valueQuantity": {
+     "value": 4.7,
      "unit": "mmol/L",
      "system": "http://unitsofmeasure.org",
      "code": "mmol/L"
@@ -11835,7 +12272,7 @@
      "reference": "Patient/rossi-maria"
     },
     "effectiveDateTime": "2026-12-11T07:30:00+01:00",
-    "issued": "2026-12-11T07:30:00+01:00",
+    "issued": "2026-12-11T08:20:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
@@ -11915,7 +12352,7 @@
      "reference": "Patient/rossi-maria"
     },
     "effectiveDateTime": "2026-12-10T06:10:00+01:00",
-    "issued": "2026-12-10T06:10:00+01:00",
+    "issued": "2026-12-10T07:00:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
@@ -11955,10 +12392,10 @@
    }
   },
   {
-   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-wbc-20261211-0730",
+   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-wbc-20261211-0230",
    "resource": {
     "resourceType": "Observation",
-    "id": "rossi-maria-wbc-20261211-0730",
+    "id": "rossi-maria-wbc-20261211-0230",
     "meta": {
      "versionId": "1",
      "lastUpdated": "2026-12-11T09:41:00+01:00",
@@ -11994,8 +12431,8 @@
     "subject": {
      "reference": "Patient/rossi-maria"
     },
-    "effectiveDateTime": "2026-12-11T07:30:00+01:00",
-    "issued": "2026-12-11T07:30:00+01:00",
+    "effectiveDateTime": "2026-12-11T02:30:00+01:00",
+    "issued": "2026-12-11T03:20:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
@@ -13034,7 +13471,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 50,
+     "value": 40,
      "unit": "mL",
      "system": "http://unitsofmeasure.org",
      "code": "mL"
@@ -13140,7 +13577,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 65,
+     "value": 75,
      "unit": "mL",
      "system": "http://unitsofmeasure.org",
      "code": "mL"
@@ -13193,7 +13630,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 60,
+     "value": 65,
      "unit": "mL",
      "system": "http://unitsofmeasure.org",
      "code": "mL"
@@ -13246,7 +13683,7 @@
      "reference": "Encounter/enc-rossi-maria"
     },
     "valueQuantity": {
-     "value": 60,
+     "value": 55,
      "unit": "mL",
      "system": "http://unitsofmeasure.org",
      "code": "mL"
@@ -13307,10 +13744,10 @@
    }
   },
   {
-   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-bcx-1-20261211-0320",
+   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-bcx-1-20261211-0230",
    "resource": {
     "resourceType": "Observation",
-    "id": "rossi-maria-bcx-1-20261211-0320",
+    "id": "rossi-maria-bcx-1-20261211-0230",
     "meta": {
      "versionId": "1",
      "lastUpdated": "2026-12-11T09:41:00+01:00",
@@ -13346,7 +13783,7 @@
     "subject": {
      "reference": "Patient/rossi-maria"
     },
-    "effectiveDateTime": "2026-12-11T03:20:00+01:00",
+    "effectiveDateTime": "2026-12-11T02:30:00+01:00",
     "issued": "2026-12-11T08:30:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
@@ -13359,15 +13796,15 @@
        "display": "No growth"
       }
      ],
-     "text": "No growth to date (preliminary, 5 h)"
+     "text": "No growth to date (preliminary, 6 h)"
     }
    }
   },
   {
-   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-bcx-2-20261211-0325",
+   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-bcx-2-20261211-0235",
    "resource": {
     "resourceType": "Observation",
-    "id": "rossi-maria-bcx-2-20261211-0325",
+    "id": "rossi-maria-bcx-2-20261211-0235",
     "meta": {
      "versionId": "1",
      "lastUpdated": "2026-12-11T09:41:00+01:00",
@@ -13403,7 +13840,7 @@
     "subject": {
      "reference": "Patient/rossi-maria"
     },
-    "effectiveDateTime": "2026-12-11T03:25:00+01:00",
+    "effectiveDateTime": "2026-12-11T02:35:00+01:00",
     "issued": "2026-12-11T08:30:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
@@ -13416,7 +13853,7 @@
        "display": "No growth"
       }
      ],
-     "text": "No growth to date (preliminary, 5 h)"
+     "text": "No growth to date (preliminary, 6 h)"
     }
    }
   },
@@ -13463,17 +13900,211 @@
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
-    "effectiveDateTime": "2026-12-11T03:20:00+01:00",
+    "effectiveDateTime": "2026-12-11T02:30:00+01:00",
     "issued": "2026-12-11T08:30:00+01:00",
     "result": [
      {
-      "reference": "Observation/rossi-maria-bcx-1-20261211-0320"
+      "reference": "Observation/rossi-maria-bcx-1-20261211-0230"
      },
      {
-      "reference": "Observation/rossi-maria-bcx-2-20261211-0325"
+      "reference": "Observation/rossi-maria-bcx-2-20261211-0235"
      }
     ],
     "conclusion": "2 sets taken before antibiotics. No growth to date."
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/Observation/rossi-maria-ucx-20261211-0240",
+   "resource": {
+    "resourceType": "Observation",
+    "id": "rossi-maria-ucx-20261211-0240",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "registered",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "630-4",
+       "display": "Bacteria identified in Urine by Culture"
+      }
+     ],
+     "text": "Bacteria identified in Urine by Culture"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "effectiveDateTime": "2026-12-11T02:40:00+01:00",
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "note": [
+     {
+      "text": "Catheter urine sample, taken before antibiotics. In the laboratory, no result yet."
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationRequest/rossi-maria-medrx-ondansetron",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "rossi-maria-medrx-ondansetron",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "A04AA01",
+       "display": "ondansetron"
+      }
+     ],
+     "text": "ondansetron"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "authoredOn": "2026-12-09T22:00:00+01:00",
+    "dosageInstruction": [
+     {
+      "text": "ondansetron 4 mg IV every 8 h if nausea or vomiting",
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "47625008",
+         "display": "Intravenous route"
+        }
+       ]
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 4,
+         "unit": "mg",
+         "system": "http://unitsofmeasure.org",
+         "code": "mg"
+        }
+       }
+      ],
+      "timing": {
+       "repeat": {
+        "frequency": 1,
+        "period": 8,
+        "periodUnit": "h"
+       }
+      },
+      "asNeededBoolean": true
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationRequest/rossi-maria-medrx-nacl-maint",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "rossi-maria-medrx-nacl-maint",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "B05BB01",
+       "display": "electrolytes"
+      }
+     ],
+     "text": "sodium chloride 0.9%"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "authoredOn": "2026-12-09T22:00:00+01:00",
+    "dosageInstruction": [
+     {
+      "text": "sodium chloride 0.9% 1,000 mL IV every 12 h (83 mL/h) while oral intake is poor",
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "47625008",
+         "display": "Intravenous route"
+        }
+       ]
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 1000,
+         "unit": "mL",
+         "system": "http://unitsofmeasure.org",
+         "code": "mL"
+        },
+        "rateQuantity": {
+         "value": 83,
+         "unit": "mL/h",
+         "system": "http://unitsofmeasure.org",
+         "code": "mL/h"
+        }
+       }
+      ],
+      "timing": {
+       "repeat": {
+        "frequency": 1,
+        "period": 12,
+        "periodUnit": "h"
+       }
+      }
+     }
+    ]
    }
   },
   {
@@ -13510,10 +14141,10 @@
     "encounter": {
      "reference": "Encounter/enc-rossi-maria"
     },
-    "authoredOn": "2025-01-10T09:00:00+01:00",
+    "authoredOn": "2026-12-09T23:00:00+01:00",
     "dosageInstruction": [
      {
-      "text": "ramipril 5 mg oral once daily",
+      "text": "ramipril 5 mg oral once daily (home medicine)",
       "route": {
        "coding": [
         {
@@ -13543,428 +14174,13 @@
      }
     ],
     "statusReason": {
-     "text": "Held for acute kidney injury (11 Dec 08:15)"
-    }
-   }
-  },
-  {
-   "fullUrl": "http://corsia.local/fhir/MedicationAdministration/rossi-maria-medadm-ramipril-20261210",
-   "resource": {
-    "resourceType": "MedicationAdministration",
-    "id": "rossi-maria-medadm-ramipril-20261210",
-    "meta": {
-     "versionId": "1",
-     "lastUpdated": "2026-12-11T09:41:00+01:00",
-     "tag": [
-      {
-       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
-       "code": "synthetic",
-       "display": "Synthetic data, no real patient"
-      }
-     ]
+     "text": "Held from admission (9 Dec 23:00): vomiting and poor intake, then acute kidney injury. Restart when eating and drinking and creatinine is back near baseline."
     },
-    "status": "completed",
-    "medicationCodeableConcept": {
-     "coding": [
-      {
-       "system": "http://www.whocc.no/atc",
-       "code": "C09AA05",
-       "display": "ramipril"
-      }
-     ]
-    },
-    "subject": {
-     "reference": "Patient/rossi-maria"
-    },
-    "context": {
-     "reference": "Encounter/enc-rossi-maria"
-    },
-    "request": {
-     "reference": "MedicationRequest/rossi-maria-medrx-ramipril"
-    },
-    "dosage": {
-     "route": {
-      "coding": [
-       {
-        "system": "http://snomed.info/sct",
-        "code": "26643006",
-        "display": "Oral route"
-       }
-      ]
-     },
-     "dose": {
-      "value": 5,
-      "unit": "mg",
-      "system": "http://unitsofmeasure.org",
-      "code": "mg"
-     }
-    },
-    "effectiveDateTime": "2026-12-10T08:00:00+01:00"
-   }
-  },
-  {
-   "fullUrl": "http://corsia.local/fhir/MedicationRequest/rossi-maria-medrx-meropenem",
-   "resource": {
-    "resourceType": "MedicationRequest",
-    "id": "rossi-maria-medrx-meropenem",
-    "meta": {
-     "versionId": "1",
-     "lastUpdated": "2026-12-11T09:41:00+01:00",
-     "tag": [
-      {
-       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
-       "code": "synthetic",
-       "display": "Synthetic data, no real patient"
-      }
-     ]
-    },
-    "status": "active",
-    "intent": "order",
-    "medicationCodeableConcept": {
-     "coding": [
-      {
-       "system": "http://www.whocc.no/atc",
-       "code": "J01DH02",
-       "display": "meropenem"
-      }
-     ],
-     "text": "meropenem"
-    },
-    "subject": {
-     "reference": "Patient/rossi-maria"
-    },
-    "encounter": {
-     "reference": "Encounter/enc-rossi-maria"
-    },
-    "authoredOn": "2026-12-11T03:12:00+01:00",
-    "dosageInstruction": [
+    "note": [
      {
-      "text": "meropenem 500 mg IV every 12 h (dose for eGFR 21)",
-      "route": {
-       "coding": [
-        {
-         "system": "http://snomed.info/sct",
-         "code": "47625008",
-         "display": "Intravenous route"
-        }
-       ]
-      },
-      "doseAndRate": [
-       {
-        "doseQuantity": {
-         "value": 500,
-         "unit": "mg",
-         "system": "http://unitsofmeasure.org",
-         "code": "mg"
-        }
-       }
-      ],
-      "timing": {
-       "repeat": {
-        "frequency": 1,
-        "period": 12,
-        "periodUnit": "h"
-       }
-      }
+      "text": "Last dose taken at home on 9 Dec at 08:00."
      }
     ]
-   }
-  },
-  {
-   "fullUrl": "http://corsia.local/fhir/MedicationAdministration/rossi-maria-medadm-meropenem-20261211-0410",
-   "resource": {
-    "resourceType": "MedicationAdministration",
-    "id": "rossi-maria-medadm-meropenem-20261211-0410",
-    "meta": {
-     "versionId": "1",
-     "lastUpdated": "2026-12-11T09:41:00+01:00",
-     "tag": [
-      {
-       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
-       "code": "synthetic",
-       "display": "Synthetic data, no real patient"
-      }
-     ]
-    },
-    "status": "completed",
-    "medicationCodeableConcept": {
-     "coding": [
-      {
-       "system": "http://www.whocc.no/atc",
-       "code": "J01DH02",
-       "display": "meropenem"
-      }
-     ]
-    },
-    "subject": {
-     "reference": "Patient/rossi-maria"
-    },
-    "context": {
-     "reference": "Encounter/enc-rossi-maria"
-    },
-    "request": {
-     "reference": "MedicationRequest/rossi-maria-medrx-meropenem"
-    },
-    "dosage": {
-     "route": {
-      "coding": [
-       {
-        "system": "http://snomed.info/sct",
-        "code": "47625008",
-        "display": "Intravenous route"
-       }
-      ]
-     },
-     "dose": {
-      "value": 500,
-      "unit": "mg",
-      "system": "http://unitsofmeasure.org",
-      "code": "mg"
-     }
-    },
-    "effectiveDateTime": "2026-12-11T04:10:00+01:00"
-   }
-  },
-  {
-   "fullUrl": "http://corsia.local/fhir/MedicationRequest/rossi-maria-medrx-nacl",
-   "resource": {
-    "resourceType": "MedicationRequest",
-    "id": "rossi-maria-medrx-nacl",
-    "meta": {
-     "versionId": "1",
-     "lastUpdated": "2026-12-11T09:41:00+01:00",
-     "tag": [
-      {
-       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
-       "code": "synthetic",
-       "display": "Synthetic data, no real patient"
-      }
-     ]
-    },
-    "status": "active",
-    "intent": "order",
-    "medicationCodeableConcept": {
-     "coding": [
-      {
-       "system": "http://www.whocc.no/atc",
-       "code": "B05BB01",
-       "display": "sodium chloride 0.9% (electrolytes)"
-      }
-     ],
-     "text": "sodium"
-    },
-    "subject": {
-     "reference": "Patient/rossi-maria"
-    },
-    "encounter": {
-     "reference": "Encounter/enc-rossi-maria"
-    },
-    "authoredOn": "2026-12-11T03:12:00+01:00",
-    "dosageInstruction": [
-     {
-      "text": "sodium chloride 0.9% 1,860 mL IV (30 mL/kg)",
-      "route": {
-       "coding": [
-        {
-         "system": "http://snomed.info/sct",
-         "code": "47625008",
-         "display": "Intravenous route"
-        }
-       ]
-      },
-      "doseAndRate": [
-       {
-        "doseQuantity": {
-         "value": 1860,
-         "unit": "mL",
-         "system": "http://unitsofmeasure.org",
-         "code": "mL"
-        }
-       }
-      ]
-     }
-    ]
-   }
-  },
-  {
-   "fullUrl": "http://corsia.local/fhir/MedicationAdministration/rossi-maria-medadm-nacl-20261211-0350",
-   "resource": {
-    "resourceType": "MedicationAdministration",
-    "id": "rossi-maria-medadm-nacl-20261211-0350",
-    "meta": {
-     "versionId": "1",
-     "lastUpdated": "2026-12-11T09:41:00+01:00",
-     "tag": [
-      {
-       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
-       "code": "synthetic",
-       "display": "Synthetic data, no real patient"
-      }
-     ]
-    },
-    "status": "in-progress",
-    "medicationCodeableConcept": {
-     "coding": [
-      {
-       "system": "http://www.whocc.no/atc",
-       "code": "B05BB01",
-       "display": "sodium chloride 0.9% (electrolytes)"
-      }
-     ]
-    },
-    "subject": {
-     "reference": "Patient/rossi-maria"
-    },
-    "context": {
-     "reference": "Encounter/enc-rossi-maria"
-    },
-    "request": {
-     "reference": "MedicationRequest/rossi-maria-medrx-nacl"
-    },
-    "dosage": {
-     "route": {
-      "coding": [
-       {
-        "system": "http://snomed.info/sct",
-        "code": "47625008",
-        "display": "Intravenous route"
-       }
-      ]
-     },
-     "dose": {
-      "value": 1860,
-      "unit": "mL",
-      "system": "http://unitsofmeasure.org",
-      "code": "mL"
-     }
-    },
-    "effectivePeriod": {
-     "start": "2026-12-11T03:50:00+01:00"
-    }
-   }
-  },
-  {
-   "fullUrl": "http://corsia.local/fhir/MedicationRequest/rossi-maria-medrx-paracetamol",
-   "resource": {
-    "resourceType": "MedicationRequest",
-    "id": "rossi-maria-medrx-paracetamol",
-    "meta": {
-     "versionId": "1",
-     "lastUpdated": "2026-12-11T09:41:00+01:00",
-     "tag": [
-      {
-       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
-       "code": "synthetic",
-       "display": "Synthetic data, no real patient"
-      }
-     ]
-    },
-    "status": "active",
-    "intent": "order",
-    "medicationCodeableConcept": {
-     "coding": [
-      {
-       "system": "http://www.whocc.no/atc",
-       "code": "N02BE01",
-       "display": "paracetamol"
-      }
-     ],
-     "text": "paracetamol"
-    },
-    "subject": {
-     "reference": "Patient/rossi-maria"
-    },
-    "encounter": {
-     "reference": "Encounter/enc-rossi-maria"
-    },
-    "authoredOn": "2026-12-10T14:00:00+01:00",
-    "dosageInstruction": [
-     {
-      "text": "paracetamol 1 g IV every 6 h if temperature > 38 °C",
-      "route": {
-       "coding": [
-        {
-         "system": "http://snomed.info/sct",
-         "code": "47625008",
-         "display": "Intravenous route"
-        }
-       ]
-      },
-      "doseAndRate": [
-       {
-        "doseQuantity": {
-         "value": 1,
-         "unit": "g",
-         "system": "http://unitsofmeasure.org",
-         "code": "g"
-        }
-       }
-      ],
-      "timing": {
-       "repeat": {
-        "frequency": 1,
-        "period": 6,
-        "periodUnit": "h"
-       }
-      },
-      "asNeededBoolean": true
-     }
-    ]
-   }
-  },
-  {
-   "fullUrl": "http://corsia.local/fhir/MedicationAdministration/rossi-maria-medadm-paracetamol-20261211-0330",
-   "resource": {
-    "resourceType": "MedicationAdministration",
-    "id": "rossi-maria-medadm-paracetamol-20261211-0330",
-    "meta": {
-     "versionId": "1",
-     "lastUpdated": "2026-12-11T09:41:00+01:00",
-     "tag": [
-      {
-       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
-       "code": "synthetic",
-       "display": "Synthetic data, no real patient"
-      }
-     ]
-    },
-    "status": "completed",
-    "medicationCodeableConcept": {
-     "coding": [
-      {
-       "system": "http://www.whocc.no/atc",
-       "code": "N02BE01",
-       "display": "paracetamol"
-      }
-     ]
-    },
-    "subject": {
-     "reference": "Patient/rossi-maria"
-    },
-    "context": {
-     "reference": "Encounter/enc-rossi-maria"
-    },
-    "request": {
-     "reference": "MedicationRequest/rossi-maria-medrx-paracetamol"
-    },
-    "dosage": {
-     "route": {
-      "coding": [
-       {
-        "system": "http://snomed.info/sct",
-        "code": "47625008",
-        "display": "Intravenous route"
-       }
-      ]
-     },
-     "dose": {
-      "value": 1,
-      "unit": "g",
-      "system": "http://unitsofmeasure.org",
-      "code": "g"
-     }
-    },
-    "effectiveDateTime": "2026-12-11T03:30:00+01:00"
    }
   },
   {
@@ -14004,7 +14220,7 @@
     "authoredOn": "2026-12-10T09:30:00+01:00",
     "dosageInstruction": [
      {
-      "text": "enoxaparin 20 mg SC once daily (reduced for kidney function)",
+      "text": "enoxaparin 20 mg SC once daily (prophylaxis, reduced for creatinine clearance about 30 mL/min)",
       "route": {
        "coding": [
         {
@@ -14088,6 +14304,646 @@
      }
     },
     "effectiveDateTime": "2026-12-10T18:00:00+01:00"
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationRequest/rossi-maria-medrx-paracetamol",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "rossi-maria-medrx-paracetamol",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "N02BE01",
+       "display": "paracetamol"
+      }
+     ],
+     "text": "paracetamol"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "authoredOn": "2026-12-10T21:20:00+01:00",
+    "dosageInstruction": [
+     {
+      "text": "paracetamol 1 g IV every 6 h if temperature > 38 °C (max 3 g in 24 h: dehydration, eGFR < 30)",
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "47625008",
+         "display": "Intravenous route"
+        }
+       ]
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 1,
+         "unit": "g",
+         "system": "http://unitsofmeasure.org",
+         "code": "g"
+        }
+       }
+      ],
+      "timing": {
+       "repeat": {
+        "frequency": 1,
+        "period": 6,
+        "periodUnit": "h"
+       }
+      },
+      "asNeededBoolean": true,
+      "maxDosePerPeriod": {
+       "numerator": {
+        "value": 3,
+        "unit": "g",
+        "system": "http://unitsofmeasure.org",
+        "code": "g"
+       },
+       "denominator": {
+        "value": 24,
+        "unit": "h",
+        "system": "http://unitsofmeasure.org",
+        "code": "h"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationAdministration/rossi-maria-medadm-paracetamol-20261210-2130",
+   "resource": {
+    "resourceType": "MedicationAdministration",
+    "id": "rossi-maria-medadm-paracetamol-20261210-2130",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "completed",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "N02BE01",
+       "display": "paracetamol"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "context": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "request": {
+     "reference": "MedicationRequest/rossi-maria-medrx-paracetamol"
+    },
+    "dosage": {
+     "route": {
+      "coding": [
+       {
+        "system": "http://snomed.info/sct",
+        "code": "47625008",
+        "display": "Intravenous route"
+       }
+      ]
+     },
+     "dose": {
+      "value": 1,
+      "unit": "g",
+      "system": "http://unitsofmeasure.org",
+      "code": "g"
+     }
+    },
+    "effectiveDateTime": "2026-12-10T21:30:00+01:00"
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationRequest/rossi-maria-medrx-oxygen",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "rossi-maria-medrx-oxygen",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "completed",
+    "intent": "order",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "V03AN01",
+       "display": "oxygen"
+      }
+     ],
+     "text": "oxygen"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "authoredOn": "2026-12-11T02:05:00+01:00",
+    "dosageInstruction": [
+     {
+      "text": "oxygen 2 L/min by nasal cannula, target SpO2 94-98%",
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "46713006",
+         "display": "Nasal route"
+        }
+       ]
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 2,
+         "unit": "L/min",
+         "system": "http://unitsofmeasure.org",
+         "code": "L/min"
+        }
+       }
+      ]
+     }
+    ],
+    "note": [
+     {
+      "text": "Stopped 05:30: SpO2 96% on 2 L/min, 95% on air."
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationAdministration/rossi-maria-medadm-oxygen-20261211-0205",
+   "resource": {
+    "resourceType": "MedicationAdministration",
+    "id": "rossi-maria-medadm-oxygen-20261211-0205",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "completed",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "V03AN01",
+       "display": "oxygen"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "context": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "request": {
+     "reference": "MedicationRequest/rossi-maria-medrx-oxygen"
+    },
+    "dosage": {
+     "route": {
+      "coding": [
+       {
+        "system": "http://snomed.info/sct",
+        "code": "46713006",
+        "display": "Nasal route"
+       }
+      ]
+     },
+     "dose": {
+      "value": 2,
+      "unit": "L/min",
+      "system": "http://unitsofmeasure.org",
+      "code": "L/min"
+     }
+    },
+    "effectivePeriod": {
+     "start": "2026-12-11T02:05:00+01:00",
+     "end": "2026-12-11T05:30:00+01:00"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationRequest/rossi-maria-medrx-nacl",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "rossi-maria-medrx-nacl",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "completed",
+    "intent": "order",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "B05BB01",
+       "display": "electrolytes"
+      }
+     ],
+     "text": "sodium chloride 0.9%"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "authoredOn": "2026-12-11T02:25:00+01:00",
+    "dosageInstruction": [
+     {
+      "text": "sodium chloride 0.9% 1,860 mL IV over 3 h (30 mL/kg)",
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "47625008",
+         "display": "Intravenous route"
+        }
+       ]
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 1860,
+         "unit": "mL",
+         "system": "http://unitsofmeasure.org",
+         "code": "mL"
+        },
+        "rateQuantity": {
+         "value": 620,
+         "unit": "mL/h",
+         "system": "http://unitsofmeasure.org",
+         "code": "mL/h"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationAdministration/rossi-maria-medadm-nacl-20261211-0245",
+   "resource": {
+    "resourceType": "MedicationAdministration",
+    "id": "rossi-maria-medadm-nacl-20261211-0245",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "completed",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "B05BB01",
+       "display": "electrolytes"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "context": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "request": {
+     "reference": "MedicationRequest/rossi-maria-medrx-nacl"
+    },
+    "dosage": {
+     "route": {
+      "coding": [
+       {
+        "system": "http://snomed.info/sct",
+        "code": "47625008",
+        "display": "Intravenous route"
+       }
+      ]
+     },
+     "dose": {
+      "value": 1860,
+      "unit": "mL",
+      "system": "http://unitsofmeasure.org",
+      "code": "mL"
+     },
+     "rateQuantity": {
+      "value": 620,
+      "unit": "mL/h",
+      "system": "http://unitsofmeasure.org",
+      "code": "mL/h"
+     }
+    },
+    "effectivePeriod": {
+     "start": "2026-12-11T02:45:00+01:00",
+     "end": "2026-12-11T05:45:00+01:00"
+    }
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationRequest/rossi-maria-medrx-meropenem-first",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "rossi-maria-medrx-meropenem-first",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "completed",
+    "intent": "order",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "J01DH02",
+       "display": "meropenem"
+      }
+     ],
+     "text": "meropenem"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "authoredOn": "2026-12-11T02:25:00+01:00",
+    "dosageInstruction": [
+     {
+      "text": "meropenem 1 g IV once, first dose now (full dose: not reduced for kidney function)",
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "47625008",
+         "display": "Intravenous route"
+        }
+       ]
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 1,
+         "unit": "g",
+         "system": "http://unitsofmeasure.org",
+         "code": "g"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationAdministration/rossi-maria-medadm-meropenem-20261211-0255",
+   "resource": {
+    "resourceType": "MedicationAdministration",
+    "id": "rossi-maria-medadm-meropenem-20261211-0255",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "completed",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "J01DH02",
+       "display": "meropenem"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "context": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "request": {
+     "reference": "MedicationRequest/rossi-maria-medrx-meropenem-first"
+    },
+    "dosage": {
+     "route": {
+      "coding": [
+       {
+        "system": "http://snomed.info/sct",
+        "code": "47625008",
+        "display": "Intravenous route"
+       }
+      ]
+     },
+     "dose": {
+      "value": 1,
+      "unit": "g",
+      "system": "http://unitsofmeasure.org",
+      "code": "g"
+     }
+    },
+    "effectiveDateTime": "2026-12-11T02:55:00+01:00"
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationRequest/rossi-maria-medrx-meropenem",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "rossi-maria-medrx-meropenem",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "J01DH02",
+       "display": "meropenem"
+      }
+     ],
+     "text": "meropenem"
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "authoredOn": "2026-12-11T03:40:00+01:00",
+    "dosageInstruction": [
+     {
+      "text": "meropenem 500 mg IV every 12 h from 14:55 (kidney dose: creatinine clearance 10-25 mL/min)",
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "47625008",
+         "display": "Intravenous route"
+        }
+       ]
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 500,
+         "unit": "mg",
+         "system": "http://unitsofmeasure.org",
+         "code": "mg"
+        }
+       }
+      ],
+      "timing": {
+       "repeat": {
+        "boundsPeriod": {
+         "start": "2026-12-11T14:55:00+01:00"
+        },
+        "frequency": 1,
+        "period": 12,
+        "periodUnit": "h"
+       }
+      }
+     }
+    ],
+    "note": [
+     {
+      "text": "Creatinine 2.2 mg/dL at 02:30 (eGFR 23, Cockcroft-Gault 22 mL/min); 2.4 at 07:30 (eGFR 21)."
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationAdministration/rossi-maria-medadm-paracetamol-20261211-0330",
+   "resource": {
+    "resourceType": "MedicationAdministration",
+    "id": "rossi-maria-medadm-paracetamol-20261211-0330",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "completed",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "N02BE01",
+       "display": "paracetamol"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/rossi-maria"
+    },
+    "context": {
+     "reference": "Encounter/enc-rossi-maria"
+    },
+    "request": {
+     "reference": "MedicationRequest/rossi-maria-medrx-paracetamol"
+    },
+    "dosage": {
+     "route": {
+      "coding": [
+       {
+        "system": "http://snomed.info/sct",
+        "code": "47625008",
+        "display": "Intravenous route"
+       }
+      ]
+     },
+     "dose": {
+      "value": 1,
+      "unit": "g",
+      "system": "http://unitsofmeasure.org",
+      "code": "g"
+     }
+    },
+    "effectiveDateTime": "2026-12-11T03:30:00+01:00"
    }
   }
  ]

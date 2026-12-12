@@ -224,6 +224,65 @@
    }
   },
   {
+   "fullUrl": "http://corsia.local/fhir/Condition/ricci-paolo-cond-aecopd",
+   "resource": {
+    "resourceType": "Condition",
+    "id": "ricci-paolo-cond-aecopd",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "verificationStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+       "code": "confirmed"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/condition-category",
+        "code": "encounter-diagnosis"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "195951007",
+       "display": "Acute exacerbation of chronic obstructive pulmonary disease"
+      }
+     ],
+     "text": "Acute exacerbation of chronic obstructive pulmonary disease"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "onsetDateTime": "2026-12-08T11:00:00+01:00",
+    "recordedDate": "2026-12-08T11:00:00+01:00"
+   }
+  },
+  {
    "fullUrl": "http://corsia.local/fhir/AllergyIntolerance/ricci-paolo-allergy-nka",
    "resource": {
     "resourceType": "AllergyIntolerance",
@@ -311,7 +370,7 @@
      "reference": "Patient/ricci-paolo"
     },
     "effectiveDateTime": "2026-12-09T06:10:00+01:00",
-    "issued": "2026-12-09T06:10:00+01:00",
+    "issued": "2026-12-09T06:20:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-ricci-paolo"
     },
@@ -391,7 +450,7 @@
      "reference": "Patient/ricci-paolo"
     },
     "effectiveDateTime": "2026-12-10T06:10:00+01:00",
-    "issued": "2026-12-10T06:10:00+01:00",
+    "issued": "2026-12-10T06:20:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-ricci-paolo"
     },
@@ -471,7 +530,7 @@
      "reference": "Patient/ricci-paolo"
     },
     "effectiveDateTime": "2026-12-11T06:10:00+01:00",
-    "issued": "2026-12-11T06:10:00+01:00",
+    "issued": "2026-12-11T06:20:00+01:00",
     "encounter": {
      "reference": "Encounter/enc-ricci-paolo"
     },
@@ -552,8 +611,8 @@
        "coding": [
         {
          "system": "http://snomed.info/sct",
-         "code": "18679011000001101",
-         "display": "Inhalation"
+         "code": "447694001",
+         "display": "Respiratory tract route"
         }
        ]
       },
@@ -615,13 +674,13 @@
     "authoredOn": "2026-12-08T12:00:00+01:00",
     "dosageInstruction": [
      {
-      "text": "salbutamol 2.5 mg nebulised every 4 h as needed",
+      "text": "salbutamol 2.5 mg nebulised (air-driven) every 4 h as needed",
       "route": {
        "coding": [
         {
          "system": "http://snomed.info/sct",
-         "code": "18679011000001101",
-         "display": "Inhalation"
+         "code": "447694001",
+         "display": "Respiratory tract route"
         }
        ]
       },
@@ -643,6 +702,139 @@
        }
       },
       "asNeededBoolean": true
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationRequest/ricci-paolo-medrx-prednisone",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "ricci-paolo-medrx-prednisone",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "H02AB07",
+       "display": "prednisone"
+      }
+     ],
+     "text": "prednisone"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "authoredOn": "2026-12-08T12:00:00+01:00",
+    "dosageInstruction": [
+     {
+      "text": "prednisone 40 mg oral once daily for 5 days (8-12 Dec)",
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "26643006",
+         "display": "Oral route"
+        }
+       ]
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 40,
+         "unit": "mg",
+         "system": "http://unitsofmeasure.org",
+         "code": "mg"
+        }
+       }
+      ],
+      "timing": {
+       "repeat": {
+        "boundsPeriod": {
+         "start": "2026-12-08T12:00:00+01:00",
+         "end": "2026-12-12T23:59:00+01:00"
+        },
+        "frequency": 1,
+        "period": 24,
+        "periodUnit": "h"
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "fullUrl": "http://corsia.local/fhir/MedicationRequest/ricci-paolo-medrx-oxygen",
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "ricci-paolo-medrx-oxygen",
+    "meta": {
+     "versionId": "1",
+     "lastUpdated": "2026-12-11T09:41:00+01:00",
+     "tag": [
+      {
+       "system": "https://corsia.example/fhir/CodeSystem/data-origin",
+       "code": "synthetic",
+       "display": "Synthetic data, no real patient"
+      }
+     ]
+    },
+    "status": "active",
+    "intent": "order",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "V03AN01",
+       "display": "oxygen"
+      }
+     ],
+     "text": "oxygen"
+    },
+    "subject": {
+     "reference": "Patient/ricci-paolo"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-ricci-paolo"
+    },
+    "authoredOn": "2026-12-08T11:30:00+01:00",
+    "dosageInstruction": [
+     {
+      "text": "oxygen 2 L/min by nasal cannula, target SpO2 88-92% (hypercapnic: NEWS2 SpO2 scale 2)",
+      "route": {
+       "coding": [
+        {
+         "system": "http://snomed.info/sct",
+         "code": "46713006",
+         "display": "Nasal route"
+        }
+       ]
+      },
+      "doseAndRate": [
+       {
+        "doseQuantity": {
+         "value": 2,
+         "unit": "L/min",
+         "system": "http://unitsofmeasure.org",
+         "code": "L/min"
+        }
+       }
+      ]
      }
     ]
    }

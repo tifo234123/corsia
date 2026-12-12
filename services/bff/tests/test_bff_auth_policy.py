@@ -73,8 +73,10 @@ def test_own_patient_detail(client):
     assert body["name"] == "Maria Rossi" and body["age"] == 74 and body["mrn"] == "448210"
     assert body["access"]["read_only"] is False
     assert [a["substance"] for a in body["allergies"]] == ["penicillin"]
-    meds = {m["atc"]: m["status"] for m in body["medications"]}
-    assert meds["C09AA05"] == "on-hold" and meds["J01DH02"] == "active"
+    meds = {m["ref"].split("/")[1]: m["status"] for m in body["medications"]}
+    assert meds["rossi-maria-medrx-ramipril"] == "on-hold"
+    assert meds["rossi-maria-medrx-meropenem"] == "active"  # 500 mg every 12 h
+    assert meds["rossi-maria-medrx-meropenem-first"] == "completed"  # 1 g first dose at 02:55
     assert {c["code"] for c in body["conditions"]} >= {"433144002", "38341003"}
 
 
@@ -108,6 +110,6 @@ def test_observations_filter_and_refs(client):
     obs = client.get(f"/api/patients/{ROSSI}/observations?code=2160-0", headers=h(FERRI)).json()[
         "observations"
     ]
-    assert [o["value"] for o in obs] == [2.4, 1.6, 1.1, 1.0]
+    assert [o["value"] for o in obs] == [2.4, 2.2, 1.6, 1.1, 1.0]
     assert obs[0]["ref"].startswith("Observation/") and "/_history/" in obs[0]["ref"]
     assert obs[0]["unit"] == "mg/dL" and obs[0]["interpretation"] == "H"

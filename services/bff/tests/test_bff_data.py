@@ -63,19 +63,19 @@ def test_all_references_resolve_in_store():
 def test_rossi_story_values():
     store = InMemoryFhirStore.from_bundles(BUNDLES)
     creat = [o["valueQuantity"]["value"] for o in store.search("Observation", patient=ROSSI, code="2160-0")]
-    assert creat == [2.4, 1.6, 1.1, 1.0]  # newest first
+    assert creat == [2.4, 2.2, 1.6, 1.1, 1.0]  # newest first
     lact = [o["valueQuantity"]["value"] for o in store.search("Observation", patient=ROSSI, code="2524-7")]
-    assert lact == [2.3, 4.1, 1.4]
+    assert lact == [2.3, 2.9, 4.1, 1.4]
     crp = [o["valueQuantity"]["value"] for o in store.search("Observation", patient=ROSSI, code="1988-5")]
     assert crp == [186, 88, 24]
     assert store.search("Observation", patient=ROSSI, code="2823-3")[0]["valueQuantity"]["value"] == 4.9
     assert len(store.search("Observation", patient=ROSSI, code="9279-1")) == 24  # hourly resp rate
     allergy = store.search("AllergyIntolerance", patient=ROSSI)[0]
     assert allergy["code"]["coding"][0]["display"] == "Penicillin"
-    meds = {
-        m["medicationCodeableConcept"]["coding"][0]["code"]: m["status"]
-        for m in store.search("MedicationRequest", patient=ROSSI)
-    }
-    assert meds["J01DH02"] == "active" and meds["C09AA05"] == "on-hold"
+    meds = {m["id"]: m["status"] for m in store.search("MedicationRequest", patient=ROSSI)}
+    assert meds["rossi-maria-medrx-meropenem"] == "active" and meds["rossi-maria-medrx-ramipril"] == "on-hold"
+    first_dose = store.get("MedicationAdministration/rossi-maria-medadm-meropenem-20261211-0255")
+    assert first_dose["effectiveDateTime"] <= "2026-12-11T03:00"  # within 1 h of NEWS2 13 at 02:00
     cultures = store.search("Observation", patient=ROSSI, code="600-7")
-    assert len(cultures) == 2 and all(c["effectiveDateTime"] < "2026-12-11T04:10" for c in cultures)
+    assert len(cultures) == 2
+    assert all(c["effectiveDateTime"] < first_dose["effectiveDateTime"] for c in cultures)

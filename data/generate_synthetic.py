@@ -68,7 +68,7 @@ SPO2_VITALS_PROFILE_CODE = ("2708-6", "Oxygen saturation in Arterial blood")
 
 LABS = {
     "creatinine": ("2160-0", "Creatinine [Mass/volume] in Serum or Plasma", "mg/dL", (0.5, 1.1)),
-    "lactate": ("2524-7", "Lactate [Moles/volume] in Venous blood", "mmol/L", (0.5, 2.0)),
+    "lactate": ("2524-7", "Lactate [Moles/volume] in Serum or Plasma", "mmol/L", (0.5, 2.0)),
     "crp": ("1988-5", "C reactive protein [Mass/volume] in Serum or Plasma", "mg/L", (0.0, 5.0)),
     "potassium": ("2823-3", "Potassium [Moles/volume] in Serum or Plasma", "mmol/L", (3.5, 5.1)),
     "wbc": ("6690-2", "Leukocytes [#/volume] in Blood by Automated count", "10*9/L", (4.0, 10.0)),
@@ -87,6 +87,10 @@ LAB_TEXT = {
     "weight": "Body weight",
 }
 BLOOD_CULTURE = ("600-7", "Bacteria identified in Blood by Culture")
+URINE_CULTURE = ("630-4", "Bacteria identified in Urine by Culture")
+# Minutes from collection to result (Observation.issued): blood-gas analyser vs central laboratory.
+RESULT_DELAY_MIN = {"lactate": 10, "pco2": 10}
+LAB_DELAY_MIN = 50
 
 ACVPU_CODES = {
     "A": ("248234008", "Mentally alert"),
@@ -106,6 +110,9 @@ CONDITIONS = {
     "pneumonia": ("233604007", "Pneumonia"),
     "cellulitis": ("128045006", "Cellulitis"),
     "t2dm": ("44054006", "Diabetes mellitus type 2"),
+    "aki": ("14669001", "Acute kidney injury"),
+    "sepsis": ("91302008", "Sepsis"),
+    "aecopd": ("195951007", "Acute exacerbation of chronic obstructive pulmonary disease"),
 }
 ALLERGY = {
     "penicillin": ("764146007", "Penicillin"),
@@ -116,7 +123,7 @@ DRUGS = {
     "meropenem": ("J01DH02", "meropenem"),
     "ramipril": ("C09AA05", "ramipril"),
     "paracetamol": ("N02BE01", "paracetamol"),
-    "nacl": ("B05BB01", "sodium chloride 0.9% (electrolytes)"),
+    "nacl": ("B05BB01", "electrolytes"),
     "enoxaparin": ("B01AB05", "enoxaparin"),
     "spironolactone": ("C03DA01", "spironolactone"),
     "furosemide": ("C03CA01", "furosemide"),
@@ -124,12 +131,22 @@ DRUGS = {
     "salbutamol": ("R03AC02", "salbutamol"),
     "ceftriaxone": ("J01DD04", "ceftriaxone"),
     "amoxiclav": ("J01CR02", "amoxicillin and beta-lactamase inhibitor"),
+    "oxygen": ("V03AN01", "oxygen"),
+    "ondansetron": ("A04AA01", "ondansetron"),
+    "prednisone": ("H02AB07", "prednisone"),
+}
+# MedicationRequest.medicationCodeableConcept.text (the ATC display is the WHO substance name).
+DRUG_TEXT = {
+    "nacl": "sodium chloride 0.9%",
+    "amoxiclav": "amoxicillin/clavulanic acid",
+    "tiotropium": "tiotropium",
 }
 ROUTES = {
     "iv": ("47625008", "Intravenous route"),
     "po": ("26643006", "Oral route"),
     "sc": ("34206005", "Subcutaneous route"),
-    "inh": ("18679011000001101", "Inhalation"),
+    "inh": ("447694001", "Respiratory tract route"),
+    "nasal": ("46713006", "Nasal route"),
 }
 MISC_SNOMED = {
     "no_growth": ("264868006", "No growth"),
@@ -193,7 +210,10 @@ def ward_location() -> dict:
     }
 
 
-def encounter(key: str, bed: int, start: str, reason: tuple[str, str]) -> dict:
+def encounter(
+    key: str, bed: int, start: str, reason: tuple[str, str], *, on_ward: str | None = None
+) -> dict:
+    """`start` is hospital arrival; `on_ward` is when the patient reached the bed (default: same)."""
     return {
         "resourceType": "Encounter",
         "id": f"enc-{key}",
@@ -207,7 +227,7 @@ def encounter(key: str, bed: int, start: str, reason: tuple[str, str]) -> dict:
             {
                 "location": {"reference": f"Location/im2-bed-{bed:02d}", "display": f"Bed {bed}"},
                 "status": "active",
-                "period": {"start": start},
+                "period": {"start": on_ward or start},
             },
         ],
         "serviceProvider": {"display": "Internal Medicine 2"},
@@ -215,7 +235,14 @@ def encounter(key: str, bed: int, start: str, reason: tuple[str, str]) -> dict:
 
 
 def condition(
-    key: str, cid: str, code: tuple[str, str], onset: str, category: str = "problem-list-item"
+    key: str,
+    cid: str,
+    code: tuple[str, str],
+    onset: str,
+    category: str = "problem-list-item",
+    *,
+    verification: str = "confirmed",
+    note: str | None = None,
 ) -> dict:
     return {
         "resourceType": "Condition",
@@ -228,7 +255,7 @@ def condition(
         },
         "verificationStatus": {
             "coding": [
-                {"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": "confirmed"}
+                {"system": "http://terminology.hl7.org/CodeSystem/condition-ver-status", "code": verification}
             ]
         },
         "category": [
@@ -242,7 +269,7 @@ def condition(
         "subject": subj(key),
         "onsetDateTime": onset,
         "recordedDate": onset,
-    }
+    } | ({"note": [{"text": note}]} if note else {})
 
 
 def obs(
@@ -381,6 +408,9 @@ def lab(
     short = LAB_TEXT.get(name, display)
     if interpretation is None and rr:
         interpretation = "H" if value > rr[1] else "L" if value < rr[0] else "N"
+    if issued is None:
+        delay = RESULT_DELAY_MIN.get(name, LAB_DELAY_MIN)
+        issued = (datetime.fromisoformat(at) + timedelta(minutes=delay)).isoformat()
     r = obs(
         key,
         f"{name}-{stamp(at)}{seq}",
@@ -412,19 +442,37 @@ def med_request(
     period_h: int | None = None,
     status_reason: str | None = None,
     prn: bool = False,
+    rate_ml_h: float | None = None,
+    bounds: tuple[str, str | None] | None = None,
+    max_per_24h: tuple[float, str] | None = None,
+    note: str | None = None,
 ) -> dict:
     atc = DRUGS[drug]
+    dose_rate: dict[str, Any] = {
+        "doseQuantity": {"value": dose, "unit": dose_unit, "system": UCUM, "code": dose_unit}
+    }
+    if rate_ml_h:
+        dose_rate["rateQuantity"] = {"value": rate_ml_h, "unit": "mL/h", "system": UCUM, "code": "mL/h"}
     di: dict[str, Any] = {
         "text": text,
         "route": {"coding": [{"system": ROUTE, "code": ROUTES[route][0], "display": ROUTES[route][1]}]},
-        "doseAndRate": [
-            {"doseQuantity": {"value": dose, "unit": dose_unit, "system": UCUM, "code": dose_unit}}
-        ],
+        "doseAndRate": [dose_rate],
     }
+    repeat: dict[str, Any] = {}
+    if bounds:
+        repeat["boundsPeriod"] = {"start": bounds[0]} | ({"end": bounds[1]} if bounds[1] else {})
     if period_h:
-        di["timing"] = {"repeat": {"frequency": 1, "period": period_h, "periodUnit": "h"}}
+        repeat |= {"frequency": 1, "period": period_h, "periodUnit": "h"}
+    if repeat:
+        di["timing"] = {"repeat": repeat}
     if prn:
         di["asNeededBoolean"] = True
+    if max_per_24h:
+        q = {"value": max_per_24h[0], "unit": max_per_24h[1], "system": UCUM, "code": max_per_24h[1]}
+        di["maxDosePerPeriod"] = {
+            "numerator": q,
+            "denominator": {"value": 24, "unit": "h", "system": UCUM, "code": "h"},
+        }
     r = {
         "resourceType": "MedicationRequest",
         "id": f"{key}-medrx-{mid}",
@@ -433,7 +481,7 @@ def med_request(
         "intent": "order",
         "medicationCodeableConcept": {
             "coding": [{"system": ATC, "code": atc[0], "display": atc[1]}],
-            "text": text.split(" ")[0],
+            "text": DRUG_TEXT.get(drug, atc[1]),
         },
         "subject": subj(key),
         "encounter": {"reference": f"Encounter/enc-{key}"},
@@ -442,6 +490,8 @@ def med_request(
     }
     if status_reason:
         r["statusReason"] = {"text": status_reason}
+    if note:
+        r["note"] = [{"text": note}]
     return r
 
 
@@ -457,6 +507,9 @@ def med_admin(
     route: str,
     status: str = "completed",
     period_start: bool = False,
+    period_end: str | None = None,
+    rate_ml_h: float | None = None,
+    status_reason: str | None = None,
 ) -> dict:
     atc = DRUGS[drug]
     r: dict[str, Any] = {
@@ -473,8 +526,14 @@ def med_admin(
             "dose": {"value": dose, "unit": dose_unit, "system": UCUM, "code": dose_unit},
         },
     }
-    if period_start:
-        r["effectivePeriod"] = {"start": at}
+    if rate_ml_h:
+        r["dosage"]["rateQuantity"] = {"value": rate_ml_h, "unit": "mL/h", "system": UCUM, "code": "mL/h"}
+    if status == "not-done":
+        del r["dosage"]["dose"]
+    if status_reason:
+        r["statusReason"] = [{"text": status_reason}]
+    if period_start or period_end:
+        r["effectivePeriod"] = {"start": at} | ({"end": period_end} if period_end else {})
     else:
         r["effectiveDateTime"] = at
     return r
@@ -488,6 +547,9 @@ def allergy(
     recorded: str,
     *,
     nka: bool = False,
+    criticality: str = "high",
+    severity: str = "moderate",
+    note: str | None = None,
 ) -> dict:
     r: dict[str, Any] = {
         "resourceType": "AllergyIntolerance",
@@ -518,7 +580,7 @@ def allergy(
     r |= {
         "type": "allergy",
         "category": ["medication"],
-        "criticality": "high",
+        "criticality": criticality,
         "code": {
             "coding": [{"system": SNOMED, "code": substance[0], "display": substance[1]}],
             "text": substance[1].lower(),
@@ -533,10 +595,29 @@ def allergy(
                         "text": "rash",
                     }
                 ],
-                "severity": "moderate",
+                "severity": severity,
             }
         ]
+    if note:
+        r["note"] = [{"text": note}]
     return r
+
+
+def clinical_impression(key: str, cid: str, at: str, title: str, description: str, summary: str) -> dict:
+    """A documented clinical review (FHIR R4 ClinicalImpression: status and subject are required)."""
+    return {
+        "resourceType": "ClinicalImpression",
+        "id": f"{key}-review-{cid}",
+        "meta": meta(),
+        "status": "completed",
+        "code": {"text": title},
+        "description": description,
+        "subject": subj(key),
+        "encounter": {"reference": f"Encounter/enc-{key}"},
+        "effectiveDateTime": at,
+        "date": at,
+        "summary": summary,
+    }
 
 
 def diagnostic_report(
@@ -585,154 +666,141 @@ def bundle(bid: str, resources: list[dict]) -> dict:
 
 # ─────────────────────────── the patients ───────────────────────────
 def maria_rossi() -> list[dict]:
-    """Bed 7, 74 F, CKD 3 + hypertension on ramipril. Vomiting, then sepsis overnight, AKI stage 2."""
+    """Bed 7, 74 F, CKD 3a + hypertension on ramipril. Vomiting, then sepsis overnight, AKI stage 2.
+
+    Timeline (11 Dec unless stated): NEWS2 5 at 21:00 on 10 Dec -> urgent ward review 21:15; NEWS2 5-6
+    until 01:00; new confusion and SpO2 91% at 02:00 -> NEWS2 13, emergency review; oxygen 02:05;
+    sepsis order set signed 02:25; cultures 02:30/02:35 with lactate 4.1; fluids from 02:45; first
+    antibiotic dose 02:55 (within 1 h of NEWS2 >= 7); NEWS2 6 at 08:00 after treatment.
+    """
     k = "rossi-maria"
     res: list[dict] = [
         patient(k, "Maria", "Rossi", "female", "1952-05-14", "448210"),
-        encounter(k, 7, ts(9, "21:15"), CONDITIONS["vomiting"]),  # ER arrival; on the ward from 10 Dec
+        # ER arrival 9 Dec 21:15; on the ward (Bed 7) from 10 Dec 01:45
+        encounter(k, 7, ts(9, "21:15"), CONDITIONS["vomiting"], on_ward=ts(10, "01:45")),
         condition(k, "ckd3", CONDITIONS["ckd3"], "2021-03-02T00:00:00+01:00"),
         condition(k, "htn", CONDITIONS["htn"], "2009-06-15T00:00:00+02:00"),
         condition(k, "vomiting", CONDITIONS["vomiting"], ts(9, "21:40"), category="encounter-diagnosis"),
-        allergy(k, "penicillin", ALLERGY["penicillin"], ALLERGY["rash"], "2015-09-21T00:00:00+02:00"),
+        condition(
+            k,
+            "aki",
+            CONDITIONS["aki"],
+            ts(10, "06:10"),
+            category="encounter-diagnosis",
+            note="KDIGO stage 1 on 10 Dec (creatinine 1.6 mg/dL, baseline 1.0); stage 2 on 11 Dec (2.4 mg/dL).",
+        ),
+        condition(
+            k,
+            "sepsis",
+            CONDITIONS["sepsis"],
+            ts(11, "02:00"),
+            category="encounter-diagnosis",
+            verification="provisional",
+            note="Source not yet identified (urinary or abdominal suspected). Cultures pending.",
+        ),
+        allergy(
+            k,
+            "penicillin",
+            ALLERGY["penicillin"],
+            ALLERGY["rash"],
+            "2015-09-21T00:00:00+02:00",
+            criticality="low",
+            note="Non-urticarial rash with amoxicillin in 2015. No angioedema or anaphylaxis.",
+        ),
         obs(
             k, "weight-20261210-0200", "vital-signs", LABS["weight"][:2], ts(10, "02:00"), value=62, unit="kg"
         ),
     ]
-    # Hourly vitals 10 Dec 09:00 .. 11 Dec 08:00, the mock-up's series (prototype/index.html).
-    hours = [
-        "09",
-        "10",
-        "11",
-        "12",
-        "13",
-        "14",
-        "15",
-        "16",
-        "17",
-        "18",
-        "19",
-        "20",
-        "21",
-        "22",
-        "23",
-        "00",
-        "01",
-        "02",
-        "03",
-        "04",
-        "05",
-        "06",
-        "07",
-        "08",
+    # Hourly vitals 10 Dec 09:00 .. 11 Dec 08:00. o2 = inhaled oxygen flow (L/min, 0 = room air).
+    # NEWS2 (computed by corsia_scores, not stored): 0 0 0 0 0 0 1 1 1 2 2 3 | 5 5 6 6 6 | 13 11 11 7 6 6 6
+    #        hour  RR SpO2 O2 SBP DBP  HR ACVPU temp
+    vitals = [
+        ("09", 16, 97, 0, 134, 80, 78, "A", 37.0),
+        ("10", 16, 97, 0, 132, 79, 80, "A", 37.1),
+        ("11", 16, 96, 0, 130, 78, 79, "A", 37.1),
+        ("12", 17, 96, 0, 129, 77, 82, "A", 37.2),
+        ("13", 17, 96, 0, 128, 76, 84, "A", 37.3),
+        ("14", 18, 96, 0, 127, 75, 83, "A", 37.3),
+        ("15", 18, 95, 0, 126, 74, 85, "A", 37.5),
+        ("16", 18, 95, 0, 124, 73, 88, "A", 37.6),
+        ("17", 19, 95, 0, 122, 72, 90, "A", 37.8),
+        ("18", 19, 95, 0, 120, 71, 92, "A", 37.9),
+        ("19", 20, 94, 0, 118, 70, 94, "A", 38.0),
+        ("20", 20, 94, 0, 115, 68, 96, "A", 38.2),
+        ("21", 21, 94, 0, 112, 66, 98, "A", 38.3),  # NEWS2 5 -> urgent ward review 21:15
+        ("22", 21, 94, 0, 112, 66, 98, "A", 38.4),  # paracetamol 21:30
+        ("23", 21, 94, 0, 110, 64, 100, "A", 38.2),
+        ("00", 22, 94, 0, 108, 63, 104, "A", 38.5),
+        ("01", 22, 94, 0, 104, 61, 108, "A", 38.7),
+        ("02", 24, 91, 0, 98, 56, 116, "C", 38.9),  # NEWS2 13: new confusion -> emergency review
+        ("03", 24, 96, 2, 102, 58, 118, "C", 38.8),  # oxygen 2 L/min from 02:05
+        ("04", 23, 96, 2, 105, 60, 114, "C", 38.5),
+        ("05", 22, 96, 2, 108, 62, 110, "A", 38.2),  # oxygen stopped 05:30
+        ("06", 21, 95, 0, 108, 63, 106, "A", 38.2),
+        ("07", 21, 95, 0, 108, 64, 104, "A", 38.1),
+        ("08", 21, 95, 0, 108, 64, 102, "A", 38.1),
     ]
-    hr = [
-        78,
-        80,
-        79,
-        82,
-        84,
-        83,
-        85,
-        88,
-        90,
-        92,
-        94,
-        96,
-        98,
-        100,
-        104,
-        108,
-        112,
-        116,
-        118,
-        114,
-        110,
-        106,
-        104,
-        102,
-    ]
-    spo2 = [97, 97, 96, 96, 96, 96, 95, 95, 95, 95, 94, 94, 94, 93, 93, 92, 92, 91, 92, 93, 94, 94, 95, 95]
-    temp = [
-        37.0,
-        37.1,
-        37.1,
-        37.2,
-        37.3,
-        37.3,
-        37.5,
-        37.6,
-        37.8,
-        37.9,
-        38.0,
-        38.2,
-        38.3,
-        38.4,
-        38.6,
-        38.7,
-        38.9,
-        38.9,
-        38.8,
-        38.5,
-        38.2,
-        38.2,
-        38.1,
-        38.1,
-    ]
-    rr = [16, 16, 16, 17, 17, 18, 18, 18, 19, 19, 20, 20, 21, 21, 22, 22, 23, 24, 24, 23, 22, 21, 21, 21]
-    # BP charted every 2 h in the mock-up (09, 11, ... 07); the hours between are the mean of the neighbours.
-    sys2 = [134, 130, 128, 126, 122, 118, 112, 104, 98, 102, 108, 108]
-    dia2 = [80, 78, 76, 74, 72, 70, 66, 60, 56, 58, 62, 64]
-
-    def bp(series: list[int], i: int) -> int:
-        if i % 2 == 0:
-            return series[i // 2]
-        nxt = series[i // 2 + 1] if i // 2 + 1 < len(series) else series[i // 2]
-        return round((series[i // 2] + nxt) / 2)
-
-    for i, h in enumerate(hours):
+    for i, (h, rr, spo2, o2, sbp, dbp, hr, acvpu, temp) in enumerate(vitals):
         day = 10 if i < 15 else 11
-        at = ts(day, f"{h}:00")
         res += vital_set(
-            k,
-            at,
-            rr=rr[i],
-            spo2=spo2[i],
-            o2=0,
-            sbp=bp(sys2, i),
-            dbp=bp(dia2, i),
-            hr=hr[i],
-            acvpu="C" if h in ("01", "02", "03", "04") else "A",
-            temp=temp[i],
+            k, ts(day, f"{h}:00"), rr=rr, spo2=spo2, o2=o2, sbp=sbp, dbp=dbp, hr=hr, acvpu=acvpu, temp=temp
         )
 
-    # Labs
+    # Documented reviews: the NEWS2 5-6 urgent review and the NEWS2 >= 7 emergency review.
+    res += [
+        clinical_impression(
+            k,
+            "20261210-2115",
+            ts(10, "21:15"),
+            "Urgent ward review (NEWS2 5)",
+            "Ward doctor called by nurse for NEWS2 5 at 21:00: RR 21, SpO2 94% on air, HR 98, 38.3 °C, alert.",
+            "Febrile, alert, abdomen soft, chest clear; no clear source. Plan: venous lactate and blood tests, "
+            "paracetamol, continue IV fluids, NEWS2 hourly. Call the doctor at once if NEWS2 reaches 7, any "
+            "single parameter scores 3, or she becomes confused.",
+        ),
+        clinical_impression(
+            k,
+            "20261211-0215",
+            ts(11, "02:15"),
+            "Emergency review (NEWS2 13)",
+            "Doctor paged 02:00 for NEWS2 13: new confusion, RR 24, SpO2 91% on air, SBP 98, HR 116, 38.9 °C.",
+            "Likely sepsis, source not yet clear (urinary or abdominal). Oxygen started. Sepsis order set: blood "
+            "cultures x2 and urine culture before antibiotics, lactate, bloods, 30 mL/kg 0.9% saline, "
+            "meropenem (penicillin rash, not anaphylaxis). Critical-care outreach informed.",
+        ),
+    ]
+
+    # Labs. Times are collection times; Observation.issued is when the result came back.
     res += [
         lab(k, "creatinine", ts(14, "10:20", month=11), 1.0, encounter_ref=False),  # outpatient baseline
         lab(k, "creatinine", ts(9, "21:40"), 1.1, interpretation="N"),  # ER
         lab(k, "creatinine", ts(10, "06:10"), 1.6),
-        lab(k, "creatinine", ts(11, "07:30"), 2.4),
+        lab(k, "creatinine", ts(11, "02:30"), 2.2),  # sepsis bloods
+        lab(k, "creatinine", ts(11, "07:30"), 2.4),  # renal recheck after fluids
         lab(k, "lactate", ts(10, "22:00"), 1.4),
-        lab(k, "lactate", ts(11, "03:41"), 4.1, interpretation="HH"),
-        lab(k, "lactate", ts(11, "09:40"), 2.3),
+        lab(k, "lactate", ts(11, "02:30"), 4.1, interpretation="HH", issued=ts(11, "02:45")),
+        lab(k, "lactate", ts(11, "04:40"), 2.9),  # repeat within 2 h of a raised lactate
+        lab(k, "lactate", ts(11, "09:30"), 2.3, issued=ts(11, "09:40")),
         lab(k, "crp", ts(9, "21:40"), 24),
         lab(k, "crp", ts(10, "06:10"), 88),
-        lab(k, "crp", ts(11, "07:30"), 186),
+        lab(k, "crp", ts(11, "02:30"), 186),
         lab(k, "potassium", ts(10, "06:10"), 4.4),
+        lab(k, "potassium", ts(11, "02:30"), 4.7),
         lab(k, "potassium", ts(11, "07:30"), 4.9),
         lab(k, "wbc", ts(10, "06:10"), 11.8),
-        lab(k, "wbc", ts(11, "07:30"), 16.2),
+        lab(k, "wbc", ts(11, "02:30"), 16.2),
     ]
-    # Hourly urine output (catheter from 10 Dec 08:00); each value is the volume for the hour ending at
-    # effectiveDateTime. 6-hour blocks: 09-15 450, 15-21 380, 21-03 210, 03-09 320 mL (mock-up fluid chart).
-    urine = [80, 75, 78, 72, 75, 70, 65, 66, 62, 64, 63, 60, 45, 40, 36, 33, 30, 26, 50, 60, 65, 60, 60, 25]
+    # Hourly urine output (catheter from 10 Dec 08:00, for AKI monitoring); each value is the volume for the
+    # hour ending at effectiveDateTime. 6-hour blocks: 09-15 450, 15-21 380, 21-03 210, 03-09 320 mL.
+    urine = [80, 75, 78, 72, 75, 70, 65, 66, 62, 64, 63, 60, 45, 40, 36, 33, 30, 26, 40, 60, 75, 65, 55, 25]
     for i, ml in enumerate(urine):
         end = datetime(2026, 12, 10, 10, 0) + timedelta(hours=i)
         at = end.strftime("%Y-%m-%dT%H:%M:00") + TZ
         res.append(obs(k, f"urine-{stamp(at)}", "vital-signs", LABS["urine"][:2], at, value=ml, unit="mL"))
 
-    # Blood cultures: two sets at 03:20 and 03:25, before the first meropenem dose at 04:10.
+    # Cultures: two blood sets at 02:30 and 02:35 and a catheter urine at 02:40, before meropenem at 02:55.
     bc = []
-    for n, hhmm in ((1, "03:20"), (2, "03:25")):
+    for n, hhmm in ((1, "02:30"), (2, "02:35")):
         bc.append(
             obs(
                 k,
@@ -748,7 +816,7 @@ def maria_rossi() -> list[dict]:
                             "display": MISC_SNOMED["no_growth"][1],
                         }
                     ],
-                    "text": "No growth to date (preliminary, 5 h)",
+                    "text": "No growth to date (preliminary, 6 h)",
                 },
                 status="preliminary",
                 issued=ts(11, "08:30"),
@@ -760,7 +828,7 @@ def maria_rossi() -> list[dict]:
             k,
             "bcx-20261211",
             BLOOD_CULTURE,
-            ts(11, "03:20"),
+            ts(11, "02:30"),
             bc,
             category="MB",
             status="preliminary",
@@ -768,96 +836,51 @@ def maria_rossi() -> list[dict]:
             issued=ts(11, "08:30"),
         )
     )
+    ucx = obs(k, f"ucx-{stamp(ts(11, '02:40'))}", "laboratory", URINE_CULTURE, ts(11, "02:40"), status="registered")
+    del ucx["issued"]  # no result yet
+    ucx["note"] = [{"text": "Catheter urine sample, taken before antibiotics. In the laboratory, no result yet."}]
+    res.append(ucx)
 
     # Medicines
     res += [
         med_request(
             k,
-            "ramipril",
-            "ramipril",
-            dose=5,
-            dose_unit="mg",
-            route="po",
-            text="ramipril 5 mg oral once daily",
-            authored="2025-01-10T09:00:00+01:00",
-            status="on-hold",
-            period_h=24,
-            status_reason="Held for acute kidney injury (11 Dec 08:15)",
-        ),
-        med_admin(
-            k,
-            "ramipril-20261210",
-            "ramipril",
-            "ramipril",
-            ts(10, "08:00"),
-            dose=5,
-            dose_unit="mg",
-            route="po",
-        ),
-        med_request(
-            k,
-            "meropenem",
-            "meropenem",
-            dose=500,
+            "ondansetron",
+            "ondansetron",
+            dose=4,
             dose_unit="mg",
             route="iv",
-            text="meropenem 500 mg IV every 12 h (dose for eGFR 21)",
-            authored=ts(11, "03:12"),
-            period_h=12,
-        ),
-        med_admin(
-            k,
-            "meropenem-20261211-0410",
-            "meropenem",
-            "meropenem",
-            ts(11, "04:10"),
-            dose=500,
-            dose_unit="mg",
-            route="iv",
-        ),
-        med_request(
-            k,
-            "nacl",
-            "nacl",
-            dose=1860,
-            dose_unit="mL",
-            route="iv",
-            text="sodium chloride 0.9% 1,860 mL IV (30 mL/kg)",
-            authored=ts(11, "03:12"),
-        ),
-        med_admin(
-            k,
-            "nacl-20261211-0350",
-            "nacl",
-            "nacl",
-            ts(11, "03:50"),
-            dose=1860,
-            dose_unit="mL",
-            route="iv",
-            status="in-progress",
-            period_start=True,
-        ),
-        med_request(
-            k,
-            "paracetamol",
-            "paracetamol",
-            dose=1,
-            dose_unit="g",
-            route="iv",
-            text="paracetamol 1 g IV every 6 h if temperature > 38 °C",
-            authored=ts(10, "14:00"),
-            period_h=6,
+            text="ondansetron 4 mg IV every 8 h if nausea or vomiting",
+            authored=ts(9, "22:00"),
+            period_h=8,
             prn=True,
         ),
-        med_admin(
+        med_request(
             k,
-            "paracetamol-20261211-0330",
-            "paracetamol",
-            "paracetamol",
-            ts(11, "03:30"),
-            dose=1,
-            dose_unit="g",
+            "nacl-maint",
+            "nacl",
+            dose=1000,
+            dose_unit="mL",
             route="iv",
+            text="sodium chloride 0.9% 1,000 mL IV every 12 h (83 mL/h) while oral intake is poor",
+            authored=ts(9, "22:00"),
+            period_h=12,
+            rate_ml_h=83,
+        ),
+        med_request(
+            k,
+            "ramipril",
+            "ramipril",
+            dose=5,
+            dose_unit="mg",
+            route="po",
+            text="ramipril 5 mg oral once daily (home medicine)",
+            authored=ts(9, "23:00"),
+            status="on-hold",
+            period_h=24,
+            status_reason="Held from admission (9 Dec 23:00): vomiting and poor intake, then acute kidney injury. "
+            "Restart when eating and drinking and creatinine is back near baseline.",
+            note="Last dose taken at home on 9 Dec at 08:00.",
         ),
         med_request(
             k,
@@ -866,7 +889,7 @@ def maria_rossi() -> list[dict]:
             dose=20,
             dose_unit="mg",
             route="sc",
-            text="enoxaparin 20 mg SC once daily (reduced for kidney function)",
+            text="enoxaparin 20 mg SC once daily (prophylaxis, reduced for creatinine clearance about 30 mL/min)",
             authored=ts(10, "09:30"),
             period_h=24,
         ),
@@ -879,6 +902,120 @@ def maria_rossi() -> list[dict]:
             dose=20,
             dose_unit="mg",
             route="sc",
+        ),
+        med_request(
+            k,
+            "paracetamol",
+            "paracetamol",
+            dose=1,
+            dose_unit="g",
+            route="iv",
+            text="paracetamol 1 g IV every 6 h if temperature > 38 °C (max 3 g in 24 h: dehydration, eGFR < 30)",
+            authored=ts(10, "21:20"),
+            period_h=6,
+            prn=True,
+            max_per_24h=(3, "g"),
+        ),
+        med_admin(
+            k,
+            "paracetamol-20261210-2130",
+            "paracetamol",
+            "paracetamol",
+            ts(10, "21:30"),
+            dose=1,
+            dose_unit="g",
+            route="iv",
+        ),
+        med_request(
+            k,
+            "oxygen",
+            "oxygen",
+            dose=2,
+            dose_unit="L/min",
+            route="nasal",
+            text="oxygen 2 L/min by nasal cannula, target SpO2 94-98%",
+            authored=ts(11, "02:05"),
+            status="completed",
+            note="Stopped 05:30: SpO2 96% on 2 L/min, 95% on air.",
+        ),
+        med_admin(
+            k,
+            "oxygen-20261211-0205",
+            "oxygen",
+            "oxygen",
+            ts(11, "02:05"),
+            dose=2,
+            dose_unit="L/min",
+            route="nasal",
+            period_end=ts(11, "05:30"),
+        ),
+        med_request(
+            k,
+            "nacl",
+            "nacl",
+            dose=1860,
+            dose_unit="mL",
+            route="iv",
+            text="sodium chloride 0.9% 1,860 mL IV over 3 h (30 mL/kg)",
+            authored=ts(11, "02:25"),
+            status="completed",
+            rate_ml_h=620,
+        ),
+        med_admin(
+            k,
+            "nacl-20261211-0245",
+            "nacl",
+            "nacl",
+            ts(11, "02:45"),
+            dose=1860,
+            dose_unit="mL",
+            route="iv",
+            period_end=ts(11, "05:45"),
+            rate_ml_h=620,
+        ),
+        med_request(
+            k,
+            "meropenem-first",
+            "meropenem",
+            dose=1,
+            dose_unit="g",
+            route="iv",
+            text="meropenem 1 g IV once, first dose now (full dose: not reduced for kidney function)",
+            authored=ts(11, "02:25"),
+            status="completed",
+        ),
+        med_admin(
+            k,
+            "meropenem-20261211-0255",
+            "meropenem-first",
+            "meropenem",
+            ts(11, "02:55"),
+            dose=1,
+            dose_unit="g",
+            route="iv",
+        ),
+        med_request(
+            k,
+            "meropenem",
+            "meropenem",
+            dose=500,
+            dose_unit="mg",
+            route="iv",
+            text="meropenem 500 mg IV every 12 h from 14:55 (kidney dose: creatinine clearance 10-25 mL/min)",
+            authored=ts(11, "03:40"),
+            period_h=12,
+            bounds=(ts(11, "14:55"), None),
+            note="Creatinine 2.2 mg/dL at 02:30 (eGFR 23, Cockcroft-Gault 22 mL/min); 2.4 at 07:30 (eGFR 21).",
+        ),
+        med_admin(
+            k,
+            "paracetamol-20261211-0330",
+            "paracetamol",
+            "paracetamol",
+            ts(11, "03:30"),
+            dose=1,
+            dose_unit="g",
+            route="iv",
         ),
     ]
     return res
@@ -953,6 +1090,7 @@ def paolo_ricci() -> list[dict]:
         condition(
             k, "hypercapnic", CONDITIONS["hypercapnic"], ts(8, "11:00"), category="encounter-diagnosis"
         ),
+        condition(k, "aecopd", CONDITIONS["aecopd"], ts(8, "11:00"), category="encounter-diagnosis"),
         allergy(k, "nka", None, None, ts(8, "11:20"), nka=True),
         lab(k, "pco2", ts(9, "06:10"), 7.4),
         lab(k, "pco2", ts(10, "06:10"), 6.6),
@@ -975,10 +1113,32 @@ def paolo_ricci() -> list[dict]:
             dose=2.5,
             dose_unit="mg",
             route="inh",
-            text="salbutamol 2.5 mg nebulised every 4 h as needed",
+            text="salbutamol 2.5 mg nebulised (air-driven) every 4 h as needed",
             authored=ts(8, "12:00"),
             period_h=4,
             prn=True,
+        ),
+        med_request(
+            k,
+            "prednisone",
+            "prednisone",
+            dose=40,
+            dose_unit="mg",
+            route="po",
+            text="prednisone 40 mg oral once daily for 5 days (8-12 Dec)",
+            authored=ts(8, "12:00"),
+            period_h=24,
+            bounds=(ts(8, "12:00"), ts(12, "23:59")),
+        ),
+        med_request(
+            k,
+            "oxygen",
+            "oxygen",
+            dose=2,
+            dose_unit="L/min",
+            route="nasal",
+            text="oxygen 2 L/min by nasal cannula, target SpO2 88-92% (hypercapnic: NEWS2 SpO2 scale 2)",
+            authored=ts(8, "11:30"),
         ),
     ]
     for day, hhmm, v in (
@@ -1052,8 +1212,8 @@ def sara_greco() -> list[dict]:
             k,
             "amoxiclav",
             "amoxiclav",
-            dose=1,
-            dose_unit="g",
+            dose=875,
+            dose_unit="mg",
             route="po",
             text="amoxicillin/clavulanic acid 875/125 mg oral every 8 h",
             authored=ts(9, "10:00"),
@@ -1112,10 +1272,20 @@ def validate(bundles: dict[str, dict]) -> list[str]:
             if key in index:
                 errors.append(f"{name}: duplicate {key}")
             index[key] = r
+    now = datetime.fromisoformat(LAST_UPDATED)
     for key, r in index.items():
         for ref in iter_refs(r):
             if ref not in index:
                 errors.append(f"{key}: unresolved reference {ref}")
+        eff = r.get("effectiveDateTime") or (r.get("effectivePeriod") or {}).get("start")
+        times = [t for t in (eff, r.get("issued"), r.get("authoredOn"), r.get("recordedDate")) if t]
+        if any(datetime.fromisoformat(t) > now for t in times):
+            errors.append(f"{key}: time after 'now' ({LAST_UPDATED})")
+        if eff and r.get("issued") and r["issued"] < eff:
+            errors.append(f"{key}: issued before effective")
+        end = (r.get("effectivePeriod") or {}).get("end")
+        if end and end < eff:
+            errors.append(f"{key}: effectivePeriod ends before it starts")
     return errors
 
 
