@@ -99,3 +99,22 @@ This report arrived after the rest of the synthesis. It ranks ideas on impact ×
 - **S4 framed for Italy:** compile the hospital's own **PDTA** (care pathways) as well as guidelines. Under Italy's medical liability law (Gelli-Bianco), provable adherence to a pathway may have medico-legal value; counsel to confirm.
 - **New R1 module: quality-indicator and registry abstractor.** Fills national outcome indicators (PNE) and registries from the chart, with linked evidence. An open LLM matched manual abstraction 90% of the time on a sepsis measure. Not a device, so it's quick revenue.
 - **Ward simulator inside the real Corsia interface:** scripted deteriorating synthetic patients, with a debrief scored against the compiled pathway rules.
+
+## 10. Addendum: physician pain-point map (hospitalist, surgeon, anaesthetist, ED, radiology)
+
+**Crowded:** outpatient ambient scribes, where trials show about 10% time saved, and narrow radiology detection (Aidoc, Lunit, Gleamer, Annalise). **Don't lead with either.**
+
+**Open in all five roles:**
+- handovers
+- discharge letters
+- medication reconciliation
+- closing loops (only 39% of recommended imaging follow-ups get done)
+
+This confirms S1–S3. Four additions:
+
+| Add | Evidence | Fit |
+|---|---|---|
+| **I-PASS handover generator**: structured night and weekend handover lists for wards, plus OR→PACU→ICU handovers from the anaesthesia record | I-PASS cut medical errors 23% and preventable adverse events 30%. Complete anaesthesia handover was linked to +6.8% absolute risk of death, readmission or major complication (JAMA 2018) | R1: drafts with Omission Guard (S2) |
+| **Pre-op readiness agent**: checks labs, consent, anticoagulation, fasting and imaging laterality against the list; drafts the anaesthesia assessment; flags cancellation risk | Same-day cancellations: 13–16% without a pre-op clinic vs 5–8% with one. OR time costs about $36/min. Wrong-site surgery: 62% preventable by protocol | R1/R2: shared surgery and anaesthesia workflow |
+| **Triage co-pilot for the Italian 5-code system**: re-triages patients who are waiting or boarding, with sepsis and stroke flags | ESI mistriage 32%; triage sensitivity for sepsis 36–74%. Italy is short about 3,500 ED doctors | R3 (IIb), shadow first |
+| **"Where was I" resumption plus imaging appropriateness check at order time** | 7.9 interruptions per hour in the ED; an interruption raises clinical error risk 2.8x. Low-value imaging lengthens waiting lists | Small, sticky UX features |
