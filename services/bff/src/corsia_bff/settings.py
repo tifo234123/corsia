@@ -20,15 +20,6 @@ DEFAULT_DEV_PINS = {
 }
 
 
-def _find_data_dir() -> Path:
-    """The repo's data/synthetic, found by walking up from this file; falls back to ./data/synthetic."""
-    for parent in Path(__file__).resolve().parents:
-        candidate = parent / "data" / "synthetic"
-        if candidate.is_dir():
-            return candidate
-    return Path.cwd() / "data" / "synthetic"
-
-
 def _parse_pins(raw: str) -> dict[str, str]:
     pins: dict[str, str] = {}
     for item in raw.split(","):
@@ -64,11 +55,16 @@ class Settings:
     """'dev', 'test' or 'production'. Dev header auth is refused in production."""
     auth_mode: str = "dev"
     """'dev' (X-Corsia-User header) or 'oidc' (Keycloak bearer token; not finished, see auth.py)."""
-    data_dir: Path = field(default_factory=_find_data_dir)
+    data_dir: Path | None = None
+    """Folder of FHIR R4 bundles to load (``CORSIA_DATA_DIR``). None starts with an empty store: no patient
+    data is ever loaded unless you point this somewhere. The synthetic test ward is in
+    tests/fixtures/synthetic."""
     audit_path: Path | None = None
     """JSONL audit file. None keeps the audit chain in memory (tests, quick demos)."""
     llm_base_url: str | None = None
     llm_model: str | None = None
+    llm_api_key: str | None = field(default=None, repr=False)
+    """Key for the model provider (``CORSIA_LLM_API_KEY``). Read from the environment only; never logged."""
     oidc_issuer: str | None = None
     cors_origins: tuple[str, ...] = ("http://localhost:5173",)
     dev_pins: dict[str, str] = field(default_factory=lambda: dict(DEFAULT_DEV_PINS), repr=False)
@@ -99,10 +95,11 @@ class Settings:
         return cls(
             env=e.get("CORSIA_ENV", "dev").strip() or "dev",
             auth_mode=e.get("CORSIA_AUTH_MODE", "dev").strip() or "dev",
-            data_dir=Path(data) if data else _find_data_dir(),
+            data_dir=Path(data) if data else None,
             audit_path=Path(audit) if audit else None,
             llm_base_url=e.get("CORSIA_LLM_BASE_URL", "").strip() or None,
             llm_model=e.get("CORSIA_LLM_MODEL", "").strip() or None,
+            llm_api_key=e.get("CORSIA_LLM_API_KEY", "").strip() or None,
             oidc_issuer=e.get("CORSIA_OIDC_ISSUER", "").strip() or None,
             cors_origins=origins or ("http://localhost:5173",),
             dev_pins=pins or dict(DEFAULT_DEV_PINS),

@@ -83,17 +83,20 @@ services:
     environment:
       CORSIA_ENV: dev
       CORSIA_AUTH_MODE: ${CORSIA_AUTH_MODE:-dev}
-      CORSIA_DATA_DIR: /app/data/synthetic
+      # Empty = no patient data. To try the synthetic test ward, set CORSIA_DATA_DIR=/fixtures in .env
+      # (the folder below is mounted read-only).
+      CORSIA_DATA_DIR: ${CORSIA_DATA_DIR:-}
       CORSIA_AUDIT_PATH: /var/lib/corsia/audit.jsonl
-      # Empty = built-in "dev model" that answers from the context pack (no GPU needed).
-      # With `--profile gpu`, set CORSIA_LLM_BASE_URL=http://vllm:8000/v1 in .env.
+      # AI provider: any OpenAI-compatible API (see .env.example). Empty = built-in rule-based dev model.
       CORSIA_LLM_BASE_URL: ${CORSIA_LLM_BASE_URL:-}
-      CORSIA_LLM_MODEL: ${MEDGEMMA_MODEL:-}
+      CORSIA_LLM_MODEL: ${CORSIA_LLM_MODEL:-${MEDGEMMA_MODEL:-}}
+      CORSIA_LLM_API_KEY: ${CORSIA_LLM_API_KEY:-}
       CORSIA_DEV_PINS: ${CORSIA_DEV_PINS:-}
       # Later: CORSIA_FHIR_BASE_URL=http://hapi:8080/fhir once the HAPI-backed store exists.
       CORSIA_OIDC_ISSUER: http://keycloak:8081/realms/corsia
     volumes:
       - audit:/var/lib/corsia
+      - ../../tests/fixtures/synthetic:/fixtures:ro
     ports:
       - "127.0.0.1:${BFF_PORT:-8000}:8000"
 

@@ -1,11 +1,11 @@
 # ruff: noqa: E501  (data tables read better on one line)
-"""Generate the synthetic FHIR R4 bundles in data/synthetic/ (Internal Medicine 2, 11 Dec 2026).
+"""Generate the synthetic FHIR R4 bundles in tests/fixtures/synthetic/ (Internal Medicine 2, 11 Dec 2026).
 
 Every person here is invented. The numbers follow the UI mock-up (prototype/index.html) so that the
 scores the platform computes match what the mock-up shows: NEWS2 for Maria Rossi peaks at 13 at 02:00
 and is 6 at 08:00 on 11 Dec 2026 ("now" is 09:41 Europe/Rome).
 
-Run from the repo root:  .venv/Scripts/python.exe data/generate_synthetic.py
+Run from the repo root:  .venv/Scripts/python.exe tests/fixtures/generate_synthetic.py
 The output is deterministic, so re-running it gives byte-identical files.
 """
 

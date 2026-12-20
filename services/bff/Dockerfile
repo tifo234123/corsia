@@ -12,13 +12,12 @@ COPY agents/runtime /app/agents/runtime
 COPY services/bff /app/services/bff
 RUN pip install /app/packages/schemas /app/services/score-engine /app/agents/runtime /app/services/bff
 
-# Synthetic FHIR bundles (no real patient data).
-COPY data/synthetic /app/data/synthetic
+# No patient data is baked into the image. Mount a folder of FHIR bundles and set CORSIA_DATA_DIR.
 
 RUN useradd --system --uid 10001 corsia && mkdir -p /var/lib/corsia && chown corsia /var/lib/corsia
 USER corsia
 
-ENV CORSIA_DATA_DIR=/app/data/synthetic CORSIA_AUDIT_PATH=/var/lib/corsia/audit.jsonl
+ENV CORSIA_AUDIT_PATH=/var/lib/corsia/audit.jsonl
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=3s --retries=5 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"

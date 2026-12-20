@@ -25,7 +25,10 @@ from corsia_bff.settings import Settings
 log = logging.getLogger("corsia_bff")
 
 
-def load_store(data_dir: Path) -> InMemoryFhirStore:
+def load_store(data_dir: Path | None) -> InMemoryFhirStore:
+    if data_dir is None:
+        log.info("CORSIA_DATA_DIR is not set; starting with an empty store (no patient data)")
+        return InMemoryFhirStore.from_bundles([])
     paths = sorted(data_dir.glob("*.json")) if data_dir.is_dir() else []
     if not paths:
         log.warning("no FHIR bundles found in %s; starting with an empty store", data_dir)
@@ -34,7 +37,9 @@ def load_store(data_dir: Path) -> InMemoryFhirStore:
 
 def make_llm(settings: Settings) -> LLMClient:
     if settings.llm_base_url:
-        return OpenAICompatibleClient(settings.llm_base_url, settings.llm_model or "medgemma")
+        return OpenAICompatibleClient(
+            settings.llm_base_url, settings.llm_model or "medgemma", api_key=settings.llm_api_key or "none"
+        )
     return client_from_env()  # the labelled dev model unless CORSIA_LLM_* is set
 
 

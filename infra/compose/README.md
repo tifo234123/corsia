@@ -8,7 +8,7 @@ The test suite needs none of this; `pytest` runs entirely in memory.
 | `postgres` | `timescale/timescaledb:*-pg16` | 5432 | Platform DB (`corsia`, Timescale), plus `hapi` and `keycloak` databases |
 | `hapi` | `hapiproject/hapi` | 8080 | HAPI FHIR R4 server (`/fhir`), the canonical clinical store |
 | `keycloak` | `quay.io/keycloak/keycloak` | 8081 | OIDC. Imports the dev realm placeholder `keycloak/corsia-realm.json` |
-| `bff` | built from `services/bff/Dockerfile` | 8000 | Corsia API (`corsia_bff.app:app`), in-memory store loaded from `data/synthetic` |
+| `bff` | built from `services/bff/Dockerfile` | 8000 | Corsia API (`corsia_bff.app:app`), in-memory store, empty unless `CORSIA_DATA_DIR` is set (`/fixtures` = the synthetic test ward) |
 | `vllm` | `vllm/vllm-openai` | 8001 | MedGemma 2 behind an OpenAI-compatible API. Profile `gpu` only |
 
 ```
@@ -30,6 +30,6 @@ Notes
 - The realm file has users and roles only, no credentials. Set passwords in the Keycloak admin console
   (http://127.0.0.1:8081). The BFF still uses dev header auth (`CORSIA_AUTH_MODE=dev`); the OIDC path is a
   stub (`corsia_bff.auth.OidcAuthenticator`) to be finished against this realm.
-- HAPI starts empty. Loading `data/synthetic/*.json` into it (as transaction bundles) and a HAPI-backed
+- HAPI starts empty. Loading `tests/fixtures/synthetic/*.json` into it (as transaction bundles) and a HAPI-backed
   `FhirStore` are next steps; the BFF reads the bundles directly for now.
 - `postgres/init.sql` runs only on an empty volume. `docker compose down -v` resets everything.

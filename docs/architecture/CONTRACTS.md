@@ -19,7 +19,7 @@ No real patient data anywhere. Synthetic data only, all names invented.
 | `packages/schemas` | `corsia_schemas` | lead (done; read it) |
 | `services/score-engine` | `corsia_scores` | builder A |
 | `agents/runtime` | `corsia_agents` | builder B |
-| `services/bff`, `data/synthetic`, `infra/compose`, `README.md` | `corsia_bff` | builder C |
+| `services/bff`, `tests/fixtures/synthetic`, `infra/compose`, `README.md` | `corsia_bff` | builder C |
 
 The three builders work at the same time. Code against the signatures below. If a dependency is not written yet, write your code and tests against the contract and run the cross-package tests at the end (poll the files; the others will finish).
 
@@ -148,7 +148,7 @@ class ActionStore:                    # the approval gate
 ```
 
 ## C. `corsia_bff` + synthetic data + compose
-- `data/synthetic/*.json`: FHIR R4 Bundles (type collection) for the mock-up's ward: at least Maria Rossi (Bed 7, full 24 h vitals so NEWS2 is computed, labs incl. creatinine baseline 1.0 → 2.4, lactate 1.4 → 4.1 → 2.3, CRP, potassium 4.9, allergy, meds, conditions), Giorgio Bianchi (Bed 12, other team, potassium 4.6 → 5.6), Paolo Ricci (Bed 4), A. Conti (Bed 3), S. Greco (Bed 15). Patient.id = patient key (e.g. "rossi-maria"). Observations use LOINC codes, UCUM units, `effectiveDateTime` on 2026-12-10/11, `subject.reference = "Patient/<key>"`, `meta.versionId`. Location/Encounter for bed. A small `data/synthetic/README.md` lists every code used.
+- `tests/fixtures/synthetic/*.json`: FHIR R4 Bundles (type collection) for the mock-up's ward: at least Maria Rossi (Bed 7, full 24 h vitals so NEWS2 is computed, labs incl. creatinine baseline 1.0 → 2.4, lactate 1.4 → 4.1 → 2.3, CRP, potassium 4.9, allergy, meds, conditions), Giorgio Bianchi (Bed 12, other team, potassium 4.6 → 5.6), Paolo Ricci (Bed 4), A. Conti (Bed 3), S. Greco (Bed 15). Patient.id = patient key (e.g. "rossi-maria"). Observations use LOINC codes, UCUM units, `effectiveDateTime` on 2026-12-10/11, `subject.reference = "Patient/<key>"`, `meta.versionId`. Location/Encounter for bed. A small `tests/fixtures/synthetic/README.md` lists every code used.
 - `services/bff` FastAPI app `corsia_bff.app:app`:
   - dev auth: header `X-Corsia-User` ∈ {`dr.ferri`, `rn.esposito`, `pharm.colombo`, `dir.vitale`} → Principal (care team = beds 1–8 + 15 for Ferri/Esposito; pharmacist reads all, approves none; director has no patient-level access). 401 without it. Keycloak/OIDC hook left as a clear TODO with interface.
   - `GET /api/me`, `GET /api/patients`, `GET /api/patients/{key}`, `GET /api/patients/{key}/observations?code=`,

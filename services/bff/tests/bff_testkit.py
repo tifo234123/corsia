@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-DATA_DIR = REPO / "data" / "synthetic"
+DATA_DIR = REPO / "tests" / "fixtures" / "synthetic"
 BUNDLES = sorted(DATA_DIR.glob("*.json"))
 
 PINS = {"dr.ferri": "2468", "rn.esposito": "1357", "pharm.colombo": "8642", "dir.vitale": "9753"}

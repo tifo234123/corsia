@@ -1,21 +1,24 @@
-# Synthetic ward: Internal Medicine 2, 11 Dec 2026
+# Test fixtures: synthetic ward (Internal Medicine 2, 11 Dec 2026)
+
+Used only by the test suite and the README screenshots. The app and the API never load these files
+unless you point `CORSIA_DATA_DIR` at this folder yourself.
 
 Invented people and values only. No real patient data. Every resource carries
 `meta.tag = data-origin|synthetic`, which must keep it away from any production alert path.
 
 "Now" in this world is **2026-12-11 09:41 Europe/Rome** (`+01:00`). The numbers follow the UI mock-up
-(`../prototype/index.html`), so the scores the platform computes match what the mock-up shows.
+(see `docs/screenshots/`), so the scores the platform computes match what the mock-up shows.
 
-The JSON files are generated. Edit `data/generate_synthetic.py`, then run it from the repo root:
+The JSON files are generated. Edit `tests/fixtures/generate_synthetic.py`, then run it from the repo root:
 
 ```
-.venv/Scripts/python.exe data/generate_synthetic.py
+.venv/Scripts/python.exe tests/fixtures/generate_synthetic.py
 ```
 
 The generator checks before writing that every resource has an `id`, a `meta.versionId` and a
 `subject` (or `patient`, for AllergyIntolerance), that ids are unique, that every `reference`
 resolves inside the bundle set, that no clinical time is after "now", and that `issued` is not before
-the effective time. The test `services/bff/tests/test_data.py` checks the same after loading
+the effective time. The test `services/bff/tests/test_bff_data.py` checks the same after loading
 the files into `InMemoryFhirStore`.
 
 ## Files
