@@ -1,6 +1,6 @@
 # Corsia build contracts (Phase 0 / Foundation slice)
 
-Repo: `this repository` (its own git repo, branch `main`).
+Repo: this repository (branch `main`).
 Design source of truth: `..\plan\01-architecture.md`, `..\plan\02-security-compliance.md`, `..\plan\04-data-integrations.md`.
 UI reference (mock-up, behaviour and copy): `..\prototype\index.html`.
 
