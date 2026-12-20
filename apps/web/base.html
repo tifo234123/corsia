@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="glass">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corsia</title>
+<script>
+/* Appearance before first paint: ?theme= (not saved) > saved choice > system. Values: system | light | dark */
+(function(){var d=document.documentElement,q=new URLSearchParams(location.search).get('theme'),p=null;
+ try{p=localStorage.getItem('corsia-theme')}catch(e){}
+ var pref=/^(light|dark|system)$/.test(q||'')?q:(/^(light|dark)$/.test(p||'')?p:'system');
+ d.setAttribute('data-theme-pref',pref);
+ d.setAttribute('data-theme',pref==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):pref);})();
+</script>
+<meta name="description" content="Corsia: a frosted-glass workspace for hospital staff, with an AI chat that works with an API key from any provider. No patient data is included or connected.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&display=swap" rel="stylesheet">
+<style>
+/* ───────── 1. Tokens: solid values (previews and contrast checks read these) ─────────
+   Two appearances share one token set. <html data-theme="dark|light"> is resolved before first paint
+   from ?theme=, then the saved choice (localStorage "corsia-theme"), then prefers-color-scheme. */
+[data-skin="glass"]{
+  color-scheme:dark;
+  --app:#161618;--panel:#1f1f22;--raised:#2c2c30;--raised-hover:#38383d;--composer:#222225;--composer-ring:#3c3c41;
+  --card:#232326;--menu:#26262a;--inset:#121214;--control:#303034;--hairline:#3a3a3f;
+  --ink:#f5f5f7;--ink-2:#a9a9ab;--ink-3:#979799;
+  --accent:#4a8cff;--accent-ring:#6ea2ff;--accent-ink:#8ab6ff;--on-accent:#ffffff;--accent-hover:#5b98ff;
+  --bubble:#3a3a3f;--bubble-ink:#ffffff;
+  --ok:#3ddc84;--bad:#ff5a52;--warn:#ffb340;--scroll:#4a4a50;--edge:#2b2b2f;
+  /* status text on tinted chips and banners */
+  --bad-ink:#ffb3ae;--warn-ink:#ffd59a;--ok-ink:#9ff0c2;--teal-ink:#bdf0e3;--violet-ink:#cfc6ff;--on-bad:#1a0705;--agent-grey:#a3a3ad;
+  --font:"Geist Variable","Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --track:0.012em;--icon-stroke:1.9;
+  --r-xs:10px;--r-sm:12px;--r-md:14px;--r-lg:18px;--r-xl:22px;--r-2xl:26px;--r-3xl:30px;--r-4xl:34px;--r-menu:24px;
+  --r-pop:28px;--r-dialog:36px;--r-pill:9999px;
+  /* heavy glass: smoky graphite panes */
+  --pane-side:rgb(42 42 46/.56);--pane-main:rgb(18 18 21/.66);--pane-blur:blur(64px) saturate(150%);
+  --glass-in:blur(28px) saturate(160%);
+  --fill:rgb(255 255 255/.06);--fill-2:rgb(255 255 255/.09);--fill-3:rgb(255 255 255/.14);--well:rgb(0 0 0/.2);
+  --sel:rgb(255 255 255/.12);
+  --sel-shadow:inset 0 0 0 .5px rgb(255 255 255/.2),inset 0 1px 0 rgb(255 255 255/.14),0 1px 3px rgb(0 0 0/.28),0 6px 16px -8px rgb(0 0 0/.45);
+  --spec:rgb(255 255 255/.11);--rim:rgb(255 255 255/.16);
+  --sheen:linear-gradient(180deg,rgb(255 255 255/.06),rgb(255 255 255/0) 46%);
+  --shadow-card:0 1px 1px rgb(0 0 0/.16),0 14px 32px -18px rgb(0 0 0/.6);
+  --shadow-ctl:0 1px 2px rgb(0 0 0/.25);
+  --shadow-float:0 10px 30px -12px rgb(0 0 0/.5);
+  --shadow-win:0 0 0 .5px rgb(0 0 0/.6),0 2px 6px rgb(0 0 0/.25),0 30px 70px -20px rgb(0 0 0/.65),0 60px 140px -40px rgb(0 0 0/.55);
+  --side-line:rgb(0 0 0/.42);--side-hi:rgb(255 255 255/.07);
+  --pip-ring:#1d1d21;--dot-ring:#1b1b1f;--ring-track:rgb(255 255 255/.1);--xh:rgb(255 255 255/.45);
+  --mi-hover:rgb(255 255 255/.12);--sep:rgb(255 255 255/.16);--scrim:rgb(0 0 0/.3);--kbd-bg:rgb(0 0 0/.25);
+  --edge-veil:rgb(14 14 17/.3);--desk:radial-gradient(120% 80% at 50% 0%,rgb(255 255 255/.04),transparent 60%),rgb(0 0 0/.26);
+  --node-bg:rgb(30 30 34);--dot-bg:#25262a;--dot-rim:rgb(255 255 255/.32);--dot-now:#1c2433;--ban:rgb(22 24 28/.9);--ban-ok:rgb(16 58 36/.94);
+  /* pop-up liquid glass (the backdrop-filter itself is written per theme, see section 4) */
+  --pop-bg:rgb(34 34 40/.46);
+  --pop-sheen:linear-gradient(155deg,rgb(255 255 255/.13),rgb(255 255 255/.03) 38%,rgb(255 255 255/0) 62%,rgb(255 255 255/.05));
+  --pop-shadow:inset 1.5px 1.5px 1px -1px rgb(255 255 255/.6),inset -1.5px -1.5px 1px -1px rgb(255 255 255/.3),inset 0 0 0 .5px rgb(255 255 255/.16),inset 0 0 24px rgb(255 255 255/.05),0 26px 60px -18px rgb(0 0 0/.6),0 4px 14px rgb(0 0 0/.22);
+  /* solid surfaces for reduced transparency */
+  --solid-app:#161618;--solid-side:#1f1f22;--solid-card:#232326;--solid-composer:#222225;--solid-bubble:#3a3a3f;--solid-menu:#26262a;--solid-line:#3a3a3f;
+  --ground:#10142a;
+  --ease-liquid:linear(0,0.009,0.035 2.1%,0.141 4.4%,0.723 12.9%,0.938 16.7%,1.017 19.4%,1.067,1.099 24.3%,1.108 26%,1.1,1.078 30.1%,1.002 35.7%,0.981 39.3%,0.979 41.7%,0.991 49.2%,1.001 55.8%,1.004 62%,1);
+  /* chart series: dark-surface categorical steps, fixed order */
+  --s1:#338ced;--s2:#e76624;--s3:#00a888;--s5:#e24d8b;--s7:#9887ef;
+  --grid:#2a2a2e;--axis:#4a4a4f;
+}
+/* Live page: white veils so solids read as glass over any ground */
+[data-skin="glass"]:not([data-skin-preview]){
+  --raised:rgb(255 255 255/.08);--raised-hover:rgb(255 255 255/.12);--control:rgb(255 255 255/.10);--hairline:rgb(255 255 255/.12);
+  --composer:rgb(255 255 255/.07);--composer-ring:rgb(255 255 255/.13);--card:rgb(255 255 255/.065);--bubble:rgb(255 255 255/.14);
+  --scroll:rgb(255 255 255/.18);--inset:rgb(0 0 0/.22);--menu:rgb(38 38 42/.84);
+  /* over the brightest part of the wallpaper the 58% tertiary falls under 4.5:1, so the live veil lifts both inks one step */
+  --ink-2:#f5f5f7c7;--ink-3:#f5f5f7b3;--edge:#ffffff17;--grid:rgb(255 255 255/.08);--axis:rgb(255 255 255/.22);
+}
+
+/* Light: milky frosted panes, dark ink. Every value below was checked against the palest pane mix (~#f2f4f7):
+   ink 16:1, ink-2 9:1, ink-3 6.3:1, accent-ink 6:1, status inks ≥ 5.5:1, chart series ≥ 3:1 as graphics. */
+[data-skin="glass"][data-theme="light"]{
+  color-scheme:light;
+  --app:#eceef2;--panel:#f6f7f9;--raised:#ffffff;--raised-hover:#f2f3f6;--composer:#ffffff;--composer-ring:#d3d7de;
+  --card:#ffffff;--menu:#fbfbfd;--inset:#e6e8ed;--control:#eef0f3;--hairline:#d8dbe1;
+  --ink:#1c1c1e;--ink-2:#45454b;--ink-3:#5a5a61;
+  --accent:#0a66d8;--accent-ring:#3a86f0;--accent-ink:#0a5bc4;--on-accent:#ffffff;--accent-hover:#1a72e2;
+  --bubble:#e4e8ef;--bubble-ink:#1c1c1e;
+  --ok:#1e9b54;--bad:#d93a2f;--warn:#c47a00;--scroll:#c3c6cc;--edge:#ffffff;
+  --bad-ink:#b3261e;--warn-ink:#874c00;--ok-ink:#0f6c3a;--teal-ink:#07655a;--violet-ink:#5233bf;--on-bad:#ffffff;--agent-grey:#66666f;
+  --pane-side:rgb(246 248 252/.52);--pane-main:rgb(251 252 254/.56);--pane-blur:blur(64px) saturate(165%) brightness(1.1);
+  --glass-in:blur(28px) saturate(150%);
+  --fill:rgb(0 0 0/.04);--fill-2:rgb(0 0 0/.06);--fill-3:rgb(0 0 0/.1);--well:rgb(0 0 0/.045);
+  --sel:rgb(255 255 255/.8);
+  --sel-shadow:inset 0 0 0 .5px rgb(0 0 0/.08),inset 0 1px 0 #fff,0 1px 2px rgb(20 30 50/.08),0 6px 14px -8px rgb(20 30 50/.28);
+  --spec:rgb(255 255 255/.9);--rim:rgb(255 255 255/.7);
+  --sheen:linear-gradient(180deg,rgb(255 255 255/.5),rgb(255 255 255/0) 52%);
+  --shadow-card:0 1px 1px rgb(20 30 50/.05),0 12px 30px -18px rgb(20 30 50/.28);
+  --shadow-ctl:0 1px 2px rgb(20 30 50/.1);
+  --shadow-float:0 10px 30px -12px rgb(20 30 50/.22);
+  --shadow-win:0 0 0 .5px rgb(0 0 0/.1),0 2px 6px rgb(20 30 50/.08),0 30px 70px -20px rgb(20 30 50/.32),0 60px 140px -40px rgb(20 30 50/.3);
+  --side-line:rgb(0 0 0/.07);--side-hi:rgb(255 255 255/.65);
+  --pip-ring:#f3f4f7;--dot-ring:#ffffff;--ring-track:rgb(0 0 0/.08);--xh:rgb(0 0 0/.32);
+  --mi-hover:rgb(0 0 0/.06);--sep:rgb(0 0 0/.1);--scrim:rgb(30 40 60/.16);--kbd-bg:rgb(255 255 255/.65);
+  --edge-veil:rgb(250 251 253/.35);--desk:radial-gradient(120% 80% at 50% 0%,rgb(255 255 255/.45),transparent 60%),rgb(60 72 92/.1);
+  --node-bg:#ffffff;--dot-bg:#ffffff;--dot-rim:rgb(0 0 0/.25);--dot-now:#e6efff;--ban:rgb(252 252 254/.9);--ban-ok:rgb(228 247 236/.95);
+  --pop-bg:rgb(255 255 255/.5);
+  --pop-sheen:linear-gradient(155deg,rgb(255 255 255/.75),rgb(255 255 255/.22) 38%,rgb(255 255 255/0) 62%,rgb(255 255 255/.35));
+  --pop-shadow:inset 1.5px 1.5px 1px -1px #fff,inset -1.5px -1.5px 1px -1px rgb(255 255 255/.85),inset 0 0 0 .5px rgb(0 0 0/.1),inset 0 0 24px rgb(255 255 255/.4),0 26px 60px -18px rgb(20 30 50/.32),0 4px 14px rgb(20 30 50/.1);
+  --solid-app:#eceef2;--solid-side:#f4f5f8;--solid-card:#ffffff;--solid-composer:#ffffff;--solid-bubble:#e4e8ef;--solid-menu:#ffffff;--solid-line:#d3d7de;
+  --ground:#dce7f1;
+  --s1:#1f6fd1;--s2:#c2560f;--s3:#00806a;--s5:#c4306e;--s7:#6950d4;
+  --grid:#e1e4e9;--axis:#b7bcc4;
+}
+[data-skin="glass"][data-theme="light"]:not([data-skin-preview]){
+  --raised:rgb(255 255 255/.55);--raised-hover:rgb(255 255 255/.78);--control:rgb(255 255 255/.62);--hairline:rgb(0 0 0/.09);
+  --composer:rgb(255 255 255/.64);--composer-ring:rgb(0 0 0/.09);--card:rgb(255 255 255/.5);--bubble:rgb(255 255 255/.74);
+  --scroll:rgb(0 0 0/.22);--inset:rgb(0 0 0/.055);--menu:rgb(250 251 253/.88);
+  --ink-2:#424248;--ink-3:#505057;--edge:rgb(255 255 255/.6);--grid:rgb(0 0 0/.08);--axis:rgb(0 0 0/.24);
+}
+
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;font:15px/1.5 var(--font);letter-spacing:var(--track);color:var(--ink);overflow:hidden;background-color:var(--ground)}
+/* original backdrop landscapes (inline SVG in the page): night aurora for dark, morning valley for light */
+.ground{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.ground svg{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .6s ease,visibility .6s}
+[data-theme="light"] .ground-dark,:root:not([data-theme="light"]) .ground-light{opacity:0;visibility:hidden}
+body[data-ground] .ground,html[data-native-glass] .ground{display:none}
+/* busy backdrops for checking refraction and legibility */
+body[data-ground="mist"]{background-image:linear-gradient(180deg,#7d8684 0%,#46524c 38%,#24302a 70%,#141a17 100%)}
+body[data-ground="stripes"]{background-image:repeating-linear-gradient(115deg,#f2c14e 0 38px,#1f6f8b 38px 76px,#f78154 76px 114px,#e9ecef 114px 152px,#141a17 152px 190px)}
+body[data-ground="text"]{background-color:#e9e4da;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='120'%3E%3Ctext x='0' y='44' font-family='Georgia,serif' font-size='40' fill='%23202020'%3ECreatinine 2.4 mg/dL%3C/text%3E%3Ctext x='-60' y='104' font-family='Arial' font-weight='700' font-size='40' fill='%23b3261e'%3ENEWS2 13 · lactate 4.1%3C/text%3E%3C/svg%3E")}
+html[data-native-glass] body{background:transparent}
+
+button,input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent-ring);outline-offset:2px}
+.ic{flex:none;stroke-width:var(--icon-stroke)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:9999px;border:3px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+
+/* ───────── 2. Window ───────── */
+.win{position:fixed;inset:18px;display:grid;grid-template-columns:264px minmax(0,1fr);border-radius:var(--r-2xl);overflow:hidden;background:transparent;
+  box-shadow:var(--shadow-win)}
+/* rim light: hairline + specular top edge drawn over both panes */
+.win::after{content:"";position:absolute;inset:0;z-index:20;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1px var(--rim),inset 0 1.5px 0 var(--spec),inset 0 -1px 0 rgb(0 0 0/.12)}
+.side{position:relative;display:flex;flex-direction:column;gap:6px;padding:46px 12px 12px;background:var(--sheen),var(--pane-side);
+  -webkit-backdrop-filter:var(--pane-blur);backdrop-filter:var(--pane-blur);border-right:1px solid var(--side-line);box-shadow:inset -1px 0 0 var(--side-hi);overflow-y:auto}
+.main{position:relative;display:flex;flex-direction:column;background:var(--pane-main);-webkit-backdrop-filter:var(--pane-blur);backdrop-filter:var(--pane-blur);overflow:hidden}
+html[data-native-glass] .side,html[data-native-glass] .main{-webkit-backdrop-filter:none;backdrop-filter:none}
+
+.lights{position:absolute;top:14px;left:12px;display:flex;gap:8px}
+.lights button{width:12px;height:12px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;box-shadow:inset 0 0 0 .5px rgb(0 0 0/.25)}
+.lights button:nth-child(1){background:#ff5f57}.lights button:nth-child(2){background:#febc2e}.lights button:nth-child(3){background:#28c840}
+.lights svg{width:8px;height:8px;stroke:rgb(0 0 0/.6);stroke-width:2.4;opacity:0}
+.lights:hover svg,.lights:focus-within svg{opacity:1}
+@media (hover:none){.lights svg{opacity:1}}
+
+/* sidebar */
+.search{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r-pill);background:var(--control);color:var(--ink-2);margin:2px 2px 8px;box-shadow:inset 0 0 0 .5px var(--hairline),inset 0 1px 0 var(--spec)}
+.search input{flex:1;background:none;border:0;outline:0;font-size:14px;color:var(--ink)}
+.search input::placeholder{color:var(--ink-3)}
+.search:focus-within{box-shadow:0 0 0 2px var(--accent-ring)}
+.navlabel{font-size:12.5px;font-weight:600;color:var(--ink-3);padding:12px 12px 4px}
+.nav{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--ink);font-size:14px;text-align:left;width:100%}
+.nav:hover{background:var(--raised)}
+.nav[aria-current="page"]{background:var(--sel);box-shadow:var(--sel-shadow)}
+.nav .ic{color:var(--accent-ink)}
+.nav .badge{margin-left:auto;font-size:12px;font-weight:600;min-width:22px;height:20px;padding:0 7px;border-radius:9999px;background:var(--bad);color:var(--on-bad);display:grid;place-items:center}
+.nav .badge.blue{background:var(--accent);color:#fff}
+.me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:var(--r-pill);background:transparent;text-align:left;width:100%}
+.me:hover{background:var(--raised)}
+.me>span:last-child{display:flex;flex-direction:column;line-height:1.25;font-size:14px}.me small{color:var(--ink-3);font-size:12.5px}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:13px;color:#fff;background:linear-gradient(140deg,#5a8dee,#7b5ae0)}
+
+/* toolbar + scroll edge */
+.bar{position:relative;z-index:3;display:flex;align-items:center;gap:10px;height:56px;padding:0 18px 0 22px;flex:none}
+.bar h1{margin:0;font-size:17px;font-weight:650;letter-spacing:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{box-shadow:inset 0 -.5px 0 var(--hairline)}
+.bar .sp{flex:1}
+.icon-btn.menu-btn{display:none}
+.scroller{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scroll-padding-top:72px}
+.edge{position:sticky;top:0;height:22px;margin-bottom:-22px;z-index:2;pointer-events:none;background:var(--edge-veil);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
+  -webkit-mask-image:linear-gradient(#000 20%,transparent);mask-image:linear-gradient(#000 20%,transparent)}
+.view{padding:10px 26px 40px;max-width:1320px;margin:0 auto}
+
+/* ───────── 3. Shape: capsules ───────── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 16px;border-radius:var(--r-pill);border:0;background:var(--control);color:var(--ink);font-size:14px;font-weight:550;white-space:nowrap;
+  box-shadow:inset 0 0 0 .5px var(--hairline),inset 0 1px 0 var(--spec),var(--shadow-ctl)}
+.btn:hover{background:var(--raised-hover)}
+.btn.pri{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 1px 0 rgb(255 255 255/.28),inset 0 0 0 .5px rgb(0 0 0/.12),0 4px 14px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
+.btn.pri:hover{background:var(--accent-hover)}
+.btn.danger{background:var(--bad);color:var(--on-bad)}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;box-shadow:inset 0 0 0 .5px var(--hairline)}
+.icon-btn{width:36px;height:36px;padding:0;border-radius:50%;border:0;background:var(--control);color:var(--ink);display:grid;place-items:center;flex:none;position:relative;
+  box-shadow:inset 0 0 0 .5px var(--hairline),inset 0 1px 0 var(--spec),var(--shadow-ctl)}
+.icon-btn:hover{background:var(--raised-hover)}
+.icon-btn.ghost{background:transparent;width:30px;height:30px;box-shadow:none}
+.icon-btn.ghost:hover{background:var(--raised)}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:var(--r-pill);background:var(--inset);box-shadow:inset 0 0 0 .5px var(--hairline)}
+.seg button{height:32px;padding:0 14px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--ink-2);font-size:13.5px;font-weight:550}
+.seg button[aria-selected="true"],.seg button[aria-checked="true"]{background:var(--sel);color:var(--ink);box-shadow:var(--sel-shadow)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;border-radius:var(--r-pill);font-size:12.5px;font-weight:600;background:var(--control);color:var(--ink);white-space:nowrap;box-shadow:inset 0 0 0 .5px var(--hairline)}
+.chip.bad{background:rgb(255 90 82/.18);color:var(--bad-ink)}.chip.warn{background:rgb(255 179 64/.16);color:var(--warn-ink)}.chip.ok{background:rgb(61 220 132/.14);color:var(--ok-ink)}
+.chip .d{width:8px;height:8px;border-radius:50%;background:currentColor}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:14px}
+.card{position:relative;background:var(--sheen),var(--card);border-radius:var(--r-xl);padding:14px 16px 16px;box-shadow:inset 0 0 0 .5px var(--hairline),inset 0 1px 0 var(--spec),var(--shadow-card);
+  -webkit-backdrop-filter:var(--glass-in);backdrop-filter:var(--glass-in);display:flex;flex-direction:column;gap:8px}
+.card.w2{grid-column:span 2}
+.ch{display:flex;align-items:center;gap:8px;min-height:30px}
+.cat{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600}
+.time{margin-left:auto;font-size:12.5px;color:var(--ink-3)}
+.big{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.big b{font-size:30px;font-weight:650;letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}
+.big span{color:var(--ink-2);font-size:14px}
+.note{font-size:13px;color:var(--ink-3)}
+.sec{display:flex;align-items:center;gap:10px;margin:26px 2px 12px;font-size:19px;font-weight:650}
+.sec .note{font-weight:400;margin-left:auto}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;overflow:visible;touch-action:pan-y}
+.chart svg:focus-visible{outline:2px solid var(--accent-ring);outline-offset:4px;border-radius:12px}
+.tick{fill:var(--ink-3);font-size:12px;font-family:var(--font)}
+.gl{stroke:var(--grid);stroke-width:1}
+.base{stroke:var(--axis);stroke-width:1}
+.xh{stroke:var(--xh);stroke-width:1;opacity:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* rows / lists */
+.rows{display:flex;flex-direction:column}
+.row{display:flex;align-items:center;gap:12px;padding:9px 4px;border-top:.5px solid var(--hairline);font-size:14px}
+.row:first-child{border-top:0}
+.row .grow{flex:1;display:flex;flex-direction:column;line-height:1.3}
+.row .grow small{color:var(--ink-3);font-size:12.5px}
+
+/* AI */
+.ai{background:var(--sheen),linear-gradient(160deg,rgb(74 140 255/.13),rgb(74 140 255/.03) 55%),var(--card)}
+.ailbl{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:var(--accent-ink)}
+.ai ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14.5px;line-height:1.5}
+
+/* hero */
+.hero{display:flex;align-items:center;gap:18px;padding:8px 2px 4px}
+.hero h2{margin:0;font-size:30px;line-height:1.1;font-weight:680;letter-spacing:-.01em}
+.hero p{margin:4px 0 0;color:var(--ink-2);font-size:14px}
+.hero .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;flex:none}
+
+/* composer + bubbles */
+.dock{position:sticky;bottom:0;z-index:2;padding:12px 0 18px;display:flex;flex-direction:column;gap:10px;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+.bub{align-self:flex-end;max-width:78%;background:var(--bubble);color:var(--bubble-ink);padding:10px 14px;border-radius:var(--r-xl);font-size:14.5px;-webkit-backdrop-filter:var(--glass-in);backdrop-filter:var(--glass-in)}
+.reply{max-width:86%;font-size:14.5px;line-height:1.55;padding:12px 14px;border-radius:var(--r-xl)}
+.composer{display:flex;align-items:flex-end;gap:8px;padding:6px 6px 6px 16px;background:var(--composer);border-radius:var(--r-pill);box-shadow:inset 0 0 0 1px var(--composer-ring),inset 0 1px 0 var(--spec),var(--shadow-float);
+  -webkit-backdrop-filter:var(--glass-in);backdrop-filter:var(--glass-in)}
+.composer.multi{border-radius:var(--r-2xl)}
+.composer textarea{flex:1;resize:none;border:0;outline:0;background:none;font-size:15px;line-height:22px;padding:7px 0;max-height:132px;color:var(--ink)}
+.composer textarea::placeholder{color:var(--ink-3)}
+.composer:focus-within{box-shadow:inset 0 0 0 1px var(--accent-ring),var(--shadow-float)}
+.composer .ailbl{align-self:center}
+
+.typing{font-size:13px;color:var(--ink-3);display:flex;gap:4px;align-items:center}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.25}}
+
+/* AI everywhere */
+.aibtn{background:linear-gradient(140deg,rgb(74 140 255/.34),rgb(123 90 224/.3));box-shadow:inset 0 0 0 .5px rgb(110 150 255/.5),inset 0 1px 0 var(--spec),var(--shadow-ctl)}
+.aibtn:hover{background:linear-gradient(140deg,rgb(74 140 255/.44),rgb(123 90 224/.4))}
+.aibtn kbd{font:inherit;font-size:12px;color:var(--ink-2);margin-left:2px;padding:1px 8px;border-radius:9999px;background:var(--kbd-bg)}
+.dialog.cmdk{top:11vh;translate:-50% 0;width:min(700px,calc(100vw - 32px))}
+.aiwarn{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:var(--r-xl);background:rgb(255 179 64/.12);box-shadow:inset 0 0 0 .5px rgb(255 179 64/.45);font-size:14px;line-height:1.5}
+.aiwarn .ailbl{color:var(--warn-ink)}
+
+.sw{flex:none;position:relative;width:48px;height:28px;border-radius:9999px;border:0;padding:0;background:var(--fill-3);box-shadow:inset 0 0 0 .5px var(--hairline)}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgb(0 0 0/.35);transition:transform .45s var(--ease-liquid)}
+.sw[aria-checked="true"]{background:var(--ok)}
+.sw[aria-checked="true"]::after{transform:translateX(20px)}
+@media (forced-colors:active){.sw[aria-checked="true"]{background:Highlight}.sw::after{background:CanvasText}}
+
+/* ───────── 4. Pop-ups: iOS liquid glass ───────── */
+.pop{position:fixed;z-index:50;color:var(--ink);border:1px solid transparent;border-radius:var(--r-pop);
+  background-color:var(--pop-bg);background-image:var(--pop-sheen);box-shadow:var(--pop-shadow);
+  -webkit-backdrop-filter:blur(16px) saturate(190%) brightness(1.06);
+  backdrop-filter:blur(16px) saturate(190%) brightness(1.06);
+  backdrop-filter:blur(3px) url(#lens) blur(13px) saturate(190%) brightness(1.06);
+  animation:liquid-pop 520ms var(--ease-liquid) both}
+/* light liquid glass: brighter lens, milk instead of smoke (the url() line stays last so browsers without it keep the plain blur) */
+[data-theme="light"] .pop{
+  -webkit-backdrop-filter:blur(18px) saturate(170%) brightness(1.1);
+  backdrop-filter:blur(18px) saturate(170%) brightness(1.1);
+  backdrop-filter:blur(3px) url(#lens) blur(15px) saturate(170%) brightness(1.1)}
+.pop.leaving{animation:pop-out 200ms ease-in both;pointer-events:none}
+@keyframes liquid-pop{from{opacity:0;transform:scale(.86)}30%{opacity:1}to{opacity:1;transform:scale(1)}}
+@keyframes pop-out{to{opacity:0;transform:scale(.96)}}
+.menu{min-width:230px;max-height:calc(100vh - 24px);overflow:auto;padding:6px;display:flex;flex-direction:column}
+.mi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;height:36px;padding:0 14px;border-radius:var(--r-pill);font-size:14px;cursor:pointer;white-space:nowrap}
+.mi:hover,.mi:focus-visible{background:var(--mi-hover)}
+.mi:focus-visible{outline:2px solid var(--accent-ring);outline-offset:-2px}
+@media (forced-colors:active){.nav[aria-current],.seg button[aria-selected="true"],.seg button[aria-checked="true"]{outline:2px solid Highlight}}
+.mi[aria-checked="true"] .ck,.mi[aria-selected="true"] .ck{opacity:1}
+.mi .ck{opacity:0;margin-left:auto;color:var(--accent-ink)}
+.mi kbd{margin-left:auto;font:inherit;font-size:12.5px;color:var(--ink-3)}
+.mi.danger{color:var(--bad-ink)}
+.msep{height:.5px;margin:5px 12px;background:var(--sep)}
+.mhead{font-size:12px;font-weight:600;color:var(--ink-2);padding:8px 14px 4px}
+.tip{padding:8px 13px;border-radius:var(--r-lg);font-size:13px;line-height:1.4;pointer-events:none;white-space:nowrap}
+.tip b{font-weight:650}
+.toast{left:50%;bottom:26px;transform-origin:50% 100%;padding:11px 18px;border-radius:var(--r-pill);font-size:14px;translate:-50% 0}
+.scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);animation:fade 240ms ease both}
+.scrim.leaving{animation:fade 200ms ease reverse both}
+@keyframes fade{from{opacity:0}}
+.dialog{left:50%;top:50%;translate:-50% -50%;width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;border-radius:var(--r-dialog);padding:24px 24px 20px;display:flex;flex-direction:column;gap:14px}
+.dialog h2{margin:0;font-size:20px}
+.dialog p{margin:0;color:var(--ink-2);font-size:14px}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-2)}
+.field input{height:44px;border-radius:var(--r-pill);border:0;padding:0 18px;background:var(--control);font-size:16px;outline:0;color:var(--ink);box-shadow:inset 0 0 0 .5px var(--hairline)}
+.field input:focus{box-shadow:0 0 0 2px var(--accent-ring)}
+.dacts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+
+.field textarea{border-radius:var(--r-lg);border:0;padding:10px 14px;background:var(--control);font-size:15px;line-height:1.45;outline:0;color:var(--ink);box-shadow:inset 0 0 0 .5px var(--hairline);resize:vertical}
+.field textarea:focus{box-shadow:0 0 0 2px var(--accent-ring)}
+.how{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.how li{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--ink-2)}
+.how li b{color:var(--ink);display:block}
+.how .hi{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--fill-2);color:var(--accent-ink)}
+
+/* empty states: say what will appear and how it gets filled */
+.card.empty{align-items:center;text-align:center;gap:10px;padding:40px 24px 36px;margin-top:18px}
+.empty .eo{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:var(--accent-ink);background:var(--fill-2);box-shadow:inset 0 0 0 .5px var(--hairline),inset 0 1px 0 var(--spec)}
+.empty h2{margin:6px 0 0;font-size:21px;font-weight:650;letter-spacing:-.005em}
+.empty p{margin:0;max-width:56ch;color:var(--ink-2);font-size:14.5px;line-height:1.5}
+.elist{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left;font-size:14px;color:var(--ink-2)}
+.elist li{display:flex;gap:8px;align-items:flex-start}.elist .ic{color:var(--accent-ink);margin-top:2px}
+.empty .acts,.card .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.card>.acts{justify-content:flex-start;margin-top:auto}
+.cardp{margin:0;color:var(--ink-2);font-size:14px;line-height:1.5}
+code{font-family:ui-monospace,"Cascadia Code",Menlo,Consolas,monospace;font-size:.9em;padding:1px 6px;border-radius:7px;background:var(--fill-2)}
+.ncu{flex:none}
+
+/* chat */
+.chatlog{display:flex;flex-direction:column;gap:12px;margin-top:18px;min-height:30vh}
+.chathint{max-width:60ch;margin:4px 2px;line-height:1.5}
+.reply{align-self:flex-start}
+.reply .acts{justify-content:flex-start}
+.md{display:flex;flex-direction:column;gap:8px}
+.md p,.md ul,.md ol,.md pre{margin:0}
+.md ul,.md ol{padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.md pre{padding:10px 12px;border-radius:var(--r-lg);background:var(--inset);overflow:auto;font-size:13px;line-height:1.45;white-space:pre-wrap}
+.md pre code{padding:0;background:none}
+.aifine{margin:2px 0 0;font-size:12px;color:var(--ink-3)}
+.docknote{margin:0 4px;font-size:12px}
+.sendbtn{background:var(--accent);color:var(--on-accent)}
+.sendbtn:hover{background:var(--accent-hover)}
+.sendbtn.stopping{background:var(--control);color:var(--ink)}
+.dialog.cmdk .composer{box-shadow:inset 0 0 0 1px var(--composer-ring),inset 0 1px 0 var(--spec)}
+.asklog{display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow:auto;padding:2px}
+.asklog:empty{display:none}
+.dialog .reply{max-width:94%}
+
+/* settings */
+.dialog.settings{width:min(600px,calc(100vw - 32px))}
+.setsec{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:var(--r-xl);background:var(--inset);box-shadow:inset 0 0 0 .5px var(--hairline)}
+.setsec h3{margin:0;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;color:var(--ink)}
+.setsec h3 .ic{color:var(--accent-ink)}
+.field select{height:44px;border-radius:var(--r-pill);border:0;padding:0 40px 0 18px;font-size:16px;color:var(--ink);outline:0;appearance:none;-webkit-appearance:none;
+  background:var(--control) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center;
+  box-shadow:inset 0 0 0 .5px var(--hairline)}
+.field select:focus{box-shadow:0 0 0 2px var(--accent-ring)}
+.field select option{color:#1c1c1e;background:#fff}
+.keyrow{display:flex;gap:8px;align-items:center}.keyrow input{flex:1;min-width:0}
+.keyrow .icon-btn{width:44px;height:44px}
+.keyrow .icon-btn[aria-pressed="true"]{color:var(--accent-ink)}
+.field a{color:var(--accent-ink)}
+.setrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.setstat{font-size:13px;line-height:1.4;color:var(--ink-2);flex:1 1 200px}
+.setstat.ok{color:var(--ok-ink)}.setstat.bad{color:var(--bad-ink)}
+.setadv summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-2);list-style:none;border-radius:8px}
+.setadv summary::-webkit-details-marker{display:none}
+.setadv[open] summary{margin-bottom:10px}.setadv[open] summary .ic{transform:rotate(180deg)}
+.setadv.always summary{display:none}
+.setkeep{display:flex;align-items:center;gap:6px;margin:0}
+.seterr{font-size:13px;color:var(--bad-ink)}.seterr:empty{display:none}
+
+/* @@AGENT_CSS@@ */
+
+/* ───────── responsive ───────── */
+
+@media (max-width:860px){
+  .win{inset:0;border-radius:0;grid-template-columns:minmax(0,1fr)}
+  .win::after{display:none}
+  .side{position:fixed;z-index:30;inset:0 auto 0 0;width:286px;transform:translateX(-105%);transition:transform .3s ease}
+  /* the drawer covers live content, so it is near-solid: text behind it must never read through */
+  .side.open{background:var(--sheen),color-mix(in srgb,var(--solid-side) 96%,transparent);box-shadow:var(--shadow-win)}
+  .side.open{transform:none}
+  .icon-btn.menu-btn{display:grid}
+  .card.w2{grid-column:auto}
+  .view{padding:8px 14px 32px}
+  .hero{flex-wrap:wrap}.hero .acts{margin-left:0}
+  .aibtn kbd,.aibtn .aitx{display:none}.aibtn{padding:0;width:36px}
+  .bar{gap:8px;padding:0 12px}
+  .dialog.cmdk{top:16px}
+  .ncu{height:24px;padding:0 9px;font-size:11.5px}
+  .ncu .d{display:none}
+  .card.empty{padding:28px 16px}
+  .reply{max-width:100%}
+}
+
+/* ───────── 6. Fallbacks ───────── */
+@media (prefers-reduced-motion:reduce){
+  .pop,.pop.leaving,.scrim{animation:none!important}
+  .side{transition:none}
+  .sw::after{transition:none}.typing i{animation:none}
+}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active){
+  body{background:var(--solid-app)!important}
+  .ground{display:none}
+  .side{background:var(--solid-side);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .main{background:var(--solid-app);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .card,.composer,.bub,.edge,.setsec{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .card{background:var(--solid-card)}.composer{background:var(--solid-composer)}.bub{background:var(--solid-bubble)}.edge{display:none}
+  .pop,[data-theme="light"] .pop{background:var(--solid-menu);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1px var(--solid-line),0 20px 50px -20px rgb(0 0 0/.5)}
+}
+/* the same, switchable in the page for testing */
+html[data-solid] body{background:var(--solid-app)!important}
+html[data-solid] .ground{display:none}
+html[data-solid] .side{background:var(--solid-side);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-solid] .main{background:var(--solid-app);-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-solid] .card,html[data-solid] .composer,html[data-solid] .bub{-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-solid] .card{background:var(--solid-card)}html[data-solid] .composer{background:var(--solid-composer)}html[data-solid] .bub{background:var(--solid-bubble)}html[data-solid] .edge{display:none}
+html[data-solid] .pop{background:var(--solid-menu);background-image:none;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 0 0 1px var(--solid-line),0 20px 50px -20px rgb(0 0 0/.5)}
+</style>
+</head>
+<body>
+<div class="ground" aria-hidden="true">
+<svg class="ground-dark" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+<defs>
+<linearGradient id="gd-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b1a"/><stop offset=".42" stop-color="#141c3a"/><stop offset=".66" stop-color="#2a2b55"/><stop offset=".8" stop-color="#3a2f58"/><stop offset="1" stop-color="#151528"/></linearGradient>
+<linearGradient id="gd-au1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1fc8a6" stop-opacity="0"/><stop offset=".25" stop-color="#2fd6a7"/><stop offset=".55" stop-color="#3cc0d8"/><stop offset=".8" stop-color="#6a7cf0"/><stop offset="1" stop-color="#8a5ee0" stop-opacity="0"/></linearGradient>
+<linearGradient id="gd-au2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5ae6" stop-opacity="0"/><stop offset=".35" stop-color="#9b6cf0"/><stop offset=".7" stop-color="#d06cc0"/><stop offset="1" stop-color="#e07a90" stop-opacity="0"/></linearGradient>
+<linearGradient id="gd-lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2246"/><stop offset="1" stop-color="#0a0d1c"/></linearGradient>
+<filter id="gd-b60" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="38"/></filter>
+<filter id="gd-b12"><feGaussianBlur stdDeviation="10"/></filter>
+<filter id="gd-b3"><feGaussianBlur stdDeviation="2.4"/></filter>
+</defs>
+<rect width="1600" height="1000" fill="url(#gd-sky)"/>
+<g fill="#fff"><circle cx="518" cy="63" r="0.8" opacity="0.29"/><circle cx="857" cy="154" r="0.8" opacity="0.70"/><circle cx="344" cy="36" r="1.2" opacity="0.28"/><circle cx="145" cy="178" r="1.5" opacity="0.31"/><circle cx="357" cy="264" r="0.8" opacity="0.54"/><circle cx="635" cy="410" r="0.8" opacity="0.53"/><circle cx="213" cy="176" r="1.5" opacity="0.31"/><circle cx="494" cy="343" r="1.0" opacity="0.30"/><circle cx="914" cy="79" r="0.8" opacity="0.52"/><circle cx="100" cy="25" r="1.0" opacity="0.50"/><circle cx="851" cy="326" r="1.2" opacity="0.54"/><circle cx="725" cy="126" r="1.0" opacity="0.60"/><circle cx="391" cy="241" r="1.5" opacity="0.50"/><circle cx="550" cy="189" r="1.5" opacity="0.74"/><circle cx="189" cy="176" r="1.0" opacity="0.33"/><circle cx="782" cy="16" r="0.8" opacity="0.63"/><circle cx="917" cy="368" r="1.0" opacity="0.42"/><circle cx="560" cy="209" r="1.2" opacity="0.28"/><circle cx="150" cy="113" r="0.8" opacity="0.28"/><circle cx="1122" cy="272" r="1.2" opacity="0.39"/><circle cx="617" cy="281" r="0.8" opacity="0.72"/><circle cx="569" cy="257" r="1.2" opacity="0.28"/><circle cx="1229" cy="54" r="1.0" opacity="0.45"/><circle cx="1467" cy="209" r="1.0" opacity="0.47"/><circle cx="879" cy="371" r="1.2" opacity="0.68"/><circle cx="445" cy="174" r="1.0" opacity="0.59"/><circle cx="609" cy="97" r="0.8" opacity="0.34"/><circle cx="371" cy="98" r="1.2" opacity="0.67"/><circle cx="292" cy="118" r="1.0" opacity="0.46"/><circle cx="591" cy="238" r="1.0" opacity="0.60"/><circle cx="825" cy="259" r="0.8" opacity="0.48"/><circle cx="1394" cy="400" r="1.5" opacity="0.45"/><circle cx="638" cy="43" r="1.2" opacity="0.28"/><circle cx="108" cy="88" r="1.0" opacity="0.30"/><circle cx="961" cy="43" r="1.5" opacity="0.33"/><circle cx="162" cy="153" r="0.8" opacity="0.29"/><circle cx="333" cy="158" r="1.0" opacity="0.73"/><circle cx="964" cy="199" r="0.8" opacity="0.67"/><circle cx="1589" cy="196" r="1.2" opacity="0.41"/><circle cx="231" cy="315" r="1.0" opacity="0.49"/><circle cx="1107" cy="217" r="1.0" opacity="0.73"/><circle cx="845" cy="62" r="1.5" opacity="0.71"/><circle cx="1213" cy="125" r="0.8" opacity="0.60"/><circle cx="418" cy="154" r="1.0" opacity="0.43"/><circle cx="356" cy="227" r="1.5" opacity="0.41"/><circle cx="357" cy="341" r="1.0" opacity="0.65"/><circle cx="1309" cy="311" r="1.0" opacity="0.35"/><circle cx="788" cy="307" r="0.8" opacity="0.65"/><circle cx="756" cy="81" r="1.5" opacity="0.73"/><circle cx="716" cy="394" r="1.0" opacity="0.73"/><circle cx="583" cy="93" r="1.0" opacity="0.49"/><circle cx="540" cy="203" r="1.5" opacity="0.67"/><circle cx="767" cy="274" r="0.8" opacity="0.67"/><circle cx="192" cy="163" r="1.0" opacity="0.49"/><circle cx="286" cy="331" r="1.0" opacity="0.29"/><circle cx="1514" cy="303" r="1.2" opacity="0.45"/><circle cx="1515" cy="304" r="1.0" opacity="0.75"/><circle cx="44" cy="248" r="1.2" opacity="0.65"/><circle cx="234" cy="347" r="1.2" opacity="0.58"/><circle cx="561" cy="230" r="1.0" opacity="0.26"/><circle cx="1279" cy="305" r="0.8" opacity="0.51"/><circle cx="1494" cy="182" r="1.0" opacity="0.66"/><circle cx="338" cy="106" r="1.0" opacity="0.50"/><circle cx="1222" cy="137" r="1.5" opacity="0.46"/><circle cx="210" cy="382" r="1.0" opacity="0.70"/><circle cx="1060" cy="342" r="1.5" opacity="0.46"/><circle cx="1468" cy="211" r="1.5" opacity="0.33"/><circle cx="817" cy="367" r="1.0" opacity="0.55"/><circle cx="1242" cy="63" r="1.0" opacity="0.49"/><circle cx="1160" cy="234" r="1.0" opacity="0.59"/></g>
+<path d="M-200 430C120 250 420 380 760 250S1340 90 1800 230L1800 330C1400 220 1060 400 760 350S160 330-200 520Z" fill="url(#gd-au1)" opacity=".62" filter="url(#gd-b60)"/>
+<path d="M-200 300C200 180 520 260 880 170S1450 60 1800 120L1800 190C1460 140 1120 270 860 260S260 240-200 380Z" fill="url(#gd-au2)" opacity=".42" filter="url(#gd-b60)"/>
+<ellipse cx="1180" cy="690" rx="520" ry="120" fill="#c86f9a" opacity=".22" filter="url(#gd-b60)"/>
+<path d="M-20 700L120 610 230 650 360 560 470 620 610 540 760 640 900 580 1030 630 1180 545 1330 615 1470 575 1620 640V760H-20Z" fill="#2a2f5c" filter="url(#gd-b3)"/>
+<path d="M-20 760C140 700 260 690 400 720S640 660 820 700 1100 650 1260 690 1480 670 1620 700V800H-20Z" fill="#1b2042"/>
+<rect y="790" width="1600" height="210" fill="url(#gd-lake)"/>
+<path d="M-200 900C120 840 420 880 760 830S1340 790 1800 830L1800 860C1400 820 1060 900 760 880S160 870-200 940Z" fill="url(#gd-au1)" opacity=".18" filter="url(#gd-b12)"/>
+<path d="M-20 790C160 770 330 805 520 795S900 770 1100 790 1440 778 1620 792V812H-20Z" fill="#0f1330"/>
+<path d="M-20 1000V860C120 850 230 880 380 900S640 960 700 1000Z" fill="#090b17"/>
+<path d="M1620 1000V840C1480 850 1340 900 1220 920S1040 970 980 1000Z" fill="#090b17"/>
+</svg>
+<svg class="ground-light" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+<defs>
+<linearGradient id="gl-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fbde8"/><stop offset=".38" stop-color="#c3dcf2"/><stop offset=".62" stop-color="#e9eef3"/><stop offset=".74" stop-color="#f6e7da"/><stop offset="1" stop-color="#e9dccf"/></linearGradient>
+<radialGradient id="gl-sun" cx=".72" cy=".38" r=".38"><stop offset="0" stop-color="#fff7e6"/><stop offset=".4" stop-color="#ffeccc" stop-opacity=".55"/><stop offset="1" stop-color="#ffe2c0" stop-opacity="0"/></radialGradient>
+<linearGradient id="gl-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb8d3"/><stop offset="1" stop-color="#c2d2e0"/></linearGradient>
+<linearGradient id="gl-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fb6a2"/><stop offset="1" stop-color="#a9c6b3"/></linearGradient>
+<linearGradient id="gl-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f9278"/><stop offset="1" stop-color="#4b7d63"/></linearGradient>
+<linearGradient id="gl-lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9dfec"/><stop offset=".5" stop-color="#a9cadf"/><stop offset="1" stop-color="#8eb6cf"/></linearGradient>
+<filter id="gl-b40" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="34"/></filter>
+<filter id="gl-b8"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="gl-b3"><feGaussianBlur stdDeviation="2.6"/></filter>
+</defs>
+<rect width="1600" height="1000" fill="url(#gl-sky)"/>
+<rect width="1600" height="1000" fill="url(#gl-sun)"/>
+<g fill="#fff" filter="url(#gl-b40)" opacity=".85"><ellipse cx="260" cy="150" rx="260" ry="46"/><ellipse cx="520" cy="230" rx="180" ry="34"/><ellipse cx="1350" cy="120" rx="300" ry="50"/><ellipse cx="980" cy="260" rx="220" ry="30"/></g>
+<path d="M-20 640L110 560 220 600 340 500 470 575 600 495 740 590 880 520 1010 585 1160 490 1300 570 1440 530 1620 600V720H-20Z" fill="url(#gl-far)" filter="url(#gl-b3)"/>
+<path d="M-20 700C120 640 260 630 420 668S700 600 880 640 1160 590 1330 632 1500 616 1620 640V780H-20Z" fill="url(#gl-mid)"/>
+<path d="M-20 760C150 720 300 735 470 750S820 712 1000 735 1340 720 1620 742V800H-20Z" fill="url(#gl-near)"/>
+<rect y="790" width="1600" height="210" fill="url(#gl-lake)"/>
+<path d="M-20 790C180 800 320 815 520 808S880 798 1100 812 1440 800 1620 808V830H-20Z" fill="#7fa894" opacity=".35" filter="url(#gl-b8)"/>
+<g fill="#fff" opacity=".45" filter="url(#gl-b8)"><ellipse cx="1150" cy="860" rx="260" ry="10"/><ellipse cx="420" cy="905" rx="320" ry="8"/><ellipse cx="900" cy="950" rx="380" ry="9"/></g>
+<path d="M-20 1000V870C120 860 250 890 400 915S620 965 690 1000Z" fill="#5a876b"/>
+<path d="M1620 1000V850C1490 860 1350 905 1230 930S1060 975 1000 1000Z" fill="#5a876b"/>
+</svg>
+</div>
+<div class="win" id="win">
+  <aside class="side" id="side" aria-label="Sidebar">
+    <div class="lights" aria-hidden="true">
+      <button tabindex="-1"><svg viewBox="0 0 8 8" fill="none" aria-hidden="true"><path d="M2 2l4 4M6 2 2 6"/></svg></button>
+      <button tabindex="-1"><svg viewBox="0 0 8 8" fill="none" aria-hidden="true"><path d="M1.5 4h5"/></svg></button>
+      <button tabindex="-1"><svg viewBox="0 0 8 8" fill="none" aria-hidden="true"><path d="M4 1.5v5M1.5 4h5"/></svg></button>
+    </div>
+    <label class="search"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" placeholder="Search patients, results" aria-label="Search patients and results"></label>
+    <nav id="nav" aria-label="Main"></nav>
+    <button class="me" id="me" aria-haspopup="menu" aria-expanded="false" aria-label="You, role and settings"><span class="av" id="meav"></span><span><b id="mename">You</b><small id="mesub">Doctor</small></span></button>
+  </aside>
+  <section class="main">
+    <div class="bar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open sidebar" aria-expanded="false" aria-controls="side"></button>
+      <h1 id="title">Corsia</h1>
+      <span class="sp"></span>
+      <span class="chip warn ncu" id="ncu" title="This version is not a medical device. Do not use it to make clinical decisions."><span class="d"></span>Not for clinical use</span>
+      <span id="barExtra"></span>
+      <button class="icon-btn" id="bell" aria-label="Alerts, none" aria-haspopup="menu" aria-expanded="false"></button>
+    </div>
+    <div class="scroller" id="scroller"><div class="edge"></div><div class="view" id="view"></div></div>
+  </section>
+</div>
+
+<script>
+{
+/* ───────── icons (own drawings, stroke 1.9) ───────── */
+const I={
+search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+summary:'<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
+grid:'<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
+flask:'<path d="M9.5 3.5h5M10.5 3.5v5.2L5.4 17.6a2 2 0 0 0 1.7 2.9h9.8a2 2 0 0 0 1.7-2.9l-5.1-8.9V3.5"/><path d="M7.6 14.5h8.8"/>',
+chart:'<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>',
+bell:'<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+pill:'<path d="M10.2 4.9a4.2 4.2 0 0 1 5.9 0l3 3a4.2 4.2 0 0 1-5.9 5.9l-3-3a4.2 4.2 0 0 1 0-5.9z" transform="translate(-3 3)"/><path d="m10.1 10.9 5.9-5.9" transform="translate(-3 3)"/>',
+note:'<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 16h6"/>',
+chev:'<path d="m9 6 6 6-6 6"/>',chevd:'<path d="m6 9 6 6 6-6"/>',
+spark:'<path d="M11 3.5c.6 4.2 2.1 5.8 6.3 6.4-4.2.6-5.7 2.1-6.3 6.4-.6-4.3-2.1-5.8-6.3-6.4 4.2-.6 5.7-2.2 6.3-6.4z"/><path d="M18.3 14.8c.2 1.5.8 2.1 2.2 2.3-1.4.2-2 .8-2.2 2.3-.2-1.5-.8-2.1-2.2-2.3 1.4-.2 2-.8 2.2-2.3z"/>',
+mic:'<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5v3"/>',
+send:'<path d="M12 19V5M6 11l6-6 6 6"/>',
+stop:'<rect x="7" y="7" width="10" height="10" rx="2.2"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+shield:'<path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6z"/>',
+pulse:'<path d="M3 12h3.5l2-4.5 3 9 2.5-6.5 1.5 2H21"/>',
+gauge:'<path d="M4.5 16.5a7.5 7.5 0 1 1 15 0"/><path d="m12 16.5 3.6-4.6"/>',
+bed:'<path d="M3.5 18.5v-11M3.5 14.5h17v4M20.5 14.5V12a2.5 2.5 0 0 0-2.5-2.5h-7v5"/><circle cx="7" cy="11.5" r="1.8"/>',
+x:'<path d="m7 7 10 10M17 7 7 17"/>',check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+handover:'<path d="M4 12h12M12 7l5 5-5 5"/><path d="M20 5v14"/>',
+user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+chat:'<path d="M5.5 5h13a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.5V17h-1a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/>',
+plug:'<path d="M9 3.5v4M15 3.5v4M6.5 7.5h11v3a5.5 5.5 0 0 1-11 0zM12 16v4.5"/>',
+bot:'<rect x="4.5" y="8" width="15" height="11" rx="4"/><path d="M12 8V4.5M9.5 13h.01M14.5 13h.01M9.5 16h5M2.5 12.5v2M21.5 12.5v2"/><circle cx="12" cy="4" r="1"/>',
+cursor:'<path d="M5 3.5 18.5 10l-6 1.6-2.6 5.9z"/><path d="m12.5 11.6 5 5"/>',
+doc:'<path d="M6.5 3.5h7.5l4.5 4.5v12.5h-12z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h4"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+moon:'<path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z"/>',
+auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor" stroke="none"/>',
+image:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>',
+scale:'<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6a2.5 2.5 0 0 0 5 0z"/>',
+eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+eyeoff:'<path d="m4 4 16 16"/><path d="M10.2 5.7A9 9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.8M6.7 6.9C4 8.7 2.5 12 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4-.9"/><path d="M9.9 10a2.8 2.8 0 0 0 4 4"/>',
+lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+db:'<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>'
+};
+const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+document.getElementById('bell').insertAdjacentHTML('afterbegin',ic('bell'));
+document.getElementById('menuBtn').innerHTML=ic('menu');
+document.getElementById('meav').innerHTML=ic('user',20);
+
+/* ───────── refraction filter, injected once ───────── */
+document.body.insertAdjacentHTML('beforeend',`<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<filter id="lens" x="-0.1" y="-0.1" width="1.2" height="1.2" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+<feFlood flood-color="#000" result="ground"/><feFlood flood-color="#fff" x="0.05" y="0.05" width="0.9" height="0.9" result="inset"/>
+<feMerge result="shape"><feMergeNode in="ground"/><feMergeNode in="inset"/></feMerge>
+<feGaussianBlur in="shape" stdDeviation="0.045" result="ramp"/>
+<feOffset in="ramp" dx="0.04" result="ramp-x"/><feOffset in="ramp" dy="0.04" result="ramp-y"/>
+<feComposite in="ramp" in2="ramp-x" operator="arithmetic" k2="2" k3="-2" k4="0.5" result="slope-x"/>
+<feComposite in="ramp" in2="ramp-y" operator="arithmetic" k2="2" k3="-2" k4="0.5" result="slope-y"/>
+<feColorMatrix in="slope-x" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 1" result="red"/>
+<feColorMatrix in="slope-y" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 0 1" result="green"/>
+<feComposite in="red" in2="green" operator="arithmetic" k2="1" k3="1" result="map"/>
+<feDisplacementMap in="SourceGraphic" in2="map" scale="0.1" xChannelSelector="R" yChannelSelector="G"/>
+</filter></svg>`);
+
+/* Desktop shell: when Electron gives the window a system material it sets window.__NATIVE_GLASS__ = true.
+   Main process: win.setBackgroundColor('#00000000'); macOS win.setVibrancy('under-window');
+   Windows 11 22621+ win.setBackgroundMaterial('acrylic'); titleBarOverlay {color:'#00000000', symbolColor: dark '#b8b8bd' / light '#3c3c43'}; follow nativeTheme.shouldUseDarkColors
+   unless the user picked Light or Dark in Appearance (html[data-theme-pref]). */
+if(window.__NATIVE_GLASS__) document.documentElement.setAttribute('data-native-glass','');
+
+/* ───────── chart engine (SVG, drawn at clientWidth) ─────────
+   A view registers a spec in C under an id and renders chartDiv(id); the router mounts it.
+   Types: line, range, bars, group, stack. Nothing is charted until a data source supplies real values. */
+const specs=new Map();
+const live=document.createElement('div');live.setAttribute('aria-live','polite');live.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';document.body.append(live);
+const ro=new ResizeObserver(es=>{for(const e of es)draw(e.target)});
+function mount(el,s){if(!s)return;specs.set(el,s);ro.observe(el)}
+function frame(s,w,h){const L=s.L??38,R=12,T=10,B=24;const n=s.labels.length;
+  const x=s.band?(i=>L+(i+.5)*(w-L-R)/n):(i=>L+i*(w-L-R)/Math.max(1,n-1));
+  const y=v=>T+(1-(v-s.min)/(s.max-s.min))*(h-T-B);
+  let g='';(s.bands||[]).forEach(b=>{g+=`<rect x="${L}" width="${w-L-R}" y="${y(Math.min(b.to,s.max))}" height="${Math.max(0,y(Math.max(b.from,s.min))-y(Math.min(b.to,s.max)))}" fill="${b.fill}"/>`;
+    if(b.label)g+=`<text class="tick" x="${L+6}" y="${y(Math.min(b.to,s.max))+14}" text-anchor="start">${esc(b.label)}</text>`});
+  s.ticks.forEach(v=>{g+=`<line class="${v===s.min?'base':'gl'}" x1="${L}" x2="${w-R}" y1="${y(v)}" y2="${y(v)}"/><text class="tick" x="${L-7}" y="${y(v)+4}" text-anchor="end">${v}</text>`});
+  const every=s.every||Math.max(1,Math.ceil(n/Math.max(2,Math.floor((w-L)/46))));
+  s.labels.forEach((l,i)=>{if(i%every===0||i===n-1&&!s.band)g+=`<text class="tick" x="${x(i)}" y="${h-5}" text-anchor="middle">${esc(l)}</text>`});
+  return {x,y,g,L,R,T,B,n};
+}
+const barPath=(x,y0,w,y1,r)=>{const hh=y0-y1;r=Math.min(r,w/2,Math.max(0,hh));return `M${x},${y0}V${y1+r}Q${x},${y1} ${x+r},${y1}H${x+w-r}Q${x+w},${y1} ${x+w},${y1+r}V${y0}Z`};
+const T={
+ line(s,w,h){const f=frame(s,w,h);let g=f.g;s._pts=[];
+  s.series.forEach(se=>{const d=se.values.map((v,i)=>(i?'L':'M')+f.x(i).toFixed(1)+','+f.y(v).toFixed(1)).join('');
+   if(s.area)g+=`<path d="${d}L${f.x(se.values.length-1)},${f.y(s.min)}L${f.x(0)},${f.y(s.min)}Z" fill="${se.color}" opacity=".16"/>`;
+   g+=`<path d="${d}" fill="none" stroke="${se.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+   const li=se.values.length-1;g+=`<circle cx="${f.x(li)}" cy="${f.y(se.values[li])}" r="4.5" fill="${se.color}" stroke="var(--dot-ring)" stroke-width="2"/>`;
+   if(s.dots)se.values.forEach((v,i)=>{if(i<li)g+=`<circle cx="${f.x(i)}" cy="${f.y(v)}" r="4" fill="${se.color}" stroke="var(--dot-ring)" stroke-width="2"/>`});});
+  s.labels.forEach((l,i)=>s._pts.push({x:f.x(i),y:f.y(s.series[0].values[i]),html:`<b>${esc(s.lx?s.lx(l):l)}</b> · `+s.series.map(se=>`${se.name?esc(se.name)+' ':''}${se.values[i]}${s.unit?' '+esc(s.unit):''}`).join(' · ')}));
+  return g},
+ range(s,w,h){s.band=true;const f=frame(s,w,h);let g=f.g;s._pts=[];const step=(w-f.L-f.R)/f.n,bw=Math.max(4,Math.min(9,step*.42));
+  s.lo.forEach((lo,i)=>{const hi=s.hi[i],cx=f.x(i),y1=f.y(hi),y2=Math.max(f.y(lo),y1+bw);g+=`<rect x="${cx-bw/2}" y="${y1}" width="${bw}" height="${y2-y1}" rx="${bw/2}" fill="${s.color}"/>`;
+   s._pts.push({x:cx,y:y1,html:`<b>${esc(s.lx?s.lx(s.labels[i]):s.labels[i])}</b> · ${lo}–${hi} ${esc(s.unit||'')}`})});return g},
+ bars(s,w,h){s.band=true;const f=frame(s,w,h);let g=f.g;s._pts=[];const step=(w-f.L-f.R)/f.n,bw=Math.max(3,step-Math.max(2,step*.28));
+  s.values.forEach((v,i)=>{const x0=f.x(i)-bw/2;g+=`<path d="${barPath(x0,f.y(s.min),bw,f.y(v),4)}" fill="${s.hi&&s.hi(i,v)?s.hiColor:s.color}"/>`;
+   s._pts.push({x:f.x(i),y:f.y(v),html:`<b>${esc(s.lx?s.lx(s.labels[i]):s.labels[i])}</b> · ${v} ${esc(s.unit||'')}`})});return g},
+ group(s,w,h){s.band=true;const f=frame(s,w,h);let g=f.g;s._pts=[];const step=(w-f.L-f.R)/f.n,k=s.series.length,gw=Math.min(step*.7,56),bw=(gw-2*(k-1))/k;
+  s.labels.forEach((l,i)=>{s.series.forEach((se,j)=>{const x0=f.x(i)-gw/2+j*(bw+2);g+=`<path d="${barPath(x0,f.y(s.min),bw,f.y(se.values[i]),4)}" fill="${se.color}"/>`});
+   s._pts.push({x:f.x(i),y:f.y(Math.max(...s.series.map(se=>se.values[i]))),html:`<b>${esc(l)}</b> · `+s.series.map(se=>`${esc(se.name)} ${se.values[i]} ${esc(s.unit||'')}`).join(' · ')})});return g},
+ stack(s,w,h){s.band=true;const f=frame(s,w,h);let g=f.g;s._pts=[];const step=(w-f.L-f.R)/f.n,bw=Math.min(step*.6,48);
+  s.labels.forEach((l,i)=>{let acc=0;const top=s.series.length-1;s.series.forEach((se,j)=>{const v=se.values[i],y0=f.y(acc),y1=f.y(acc+v)+(j<top?2:0);
+    g+=j===top?`<path d="${barPath(f.x(i)-bw/2,y0,bw,y1,4)}" fill="${se.color}"/>`:`<rect x="${f.x(i)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(0,y0-y1)}" fill="${se.color}"/>`;acc+=v});
+   s._pts.push({x:f.x(i),y:f.y(s.max),html:`<b>${esc(l)}</b> · `+s.series.map(se=>`${esc(se.name)} ${se.values[i]}${esc(s.unit||'')}`).join(' · ')})});return g}
+};
+function draw(el){const s=specs.get(el);if(!s)return;tip(null);const w=Math.max(200,el.clientWidth),h=s.h||150;
+  el.innerHTML=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" tabindex="0" role="group" aria-label="${esc(s.aria)}. Use the arrow keys to read values.">${T[s.type](s,w,h)}<line class="xh" y1="8" y2="${h-22}"/></svg>`;
+  const svg=el.firstChild,xh=svg.querySelector('.xh');let idx=-1;
+  const near=e=>{const r=svg.getBoundingClientRect(),mx=e.clientX-r.left;let b=0;s._pts.forEach((p,i)=>{if(Math.abs(p.x-mx)<Math.abs(s._pts[b].x-mx))b=i});return b};
+  const show=i=>{idx=i;const p=s._pts[i],r=svg.getBoundingClientRect();live.textContent=p.html.replace(/<[^>]+>/g,'');xh.setAttribute('x1',p.x);xh.setAttribute('x2',p.x);xh.style.opacity=1;tip(p.html,r.left+p.x,r.top+p.y)};
+  const hide=()=>{xh.style.opacity=0;tip(null);idx=-1};
+  svg.addEventListener('pointermove',e=>{const b=near(e);if(b!==idx)show(b)});
+  svg.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')show(near(e))});
+  svg.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')hide()});svg.addEventListener('blur',hide);
+  svg.addEventListener('focus',()=>show(s._pts.length-1));
+  svg.addEventListener('keydown',e=>{if(e.key==='Home'||e.key==='End'){e.preventDefault();show(e.key==='Home'?0:s._pts.length-1)}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(Math.max(0,Math.min(s._pts.length-1,(idx<0?s._pts.length-1:idx)+(e.key==='ArrowRight'?1:-1))))}else if(e.key==='Escape')hide()});
+}
+const chartDiv=id=>`<div class="chart" data-c="${id}"></div>`;
+const C={};
+
+/* ───────── stored settings (this browser only) ─────────
+   corsia-ai   {provider, base, key, model}   the key is only ever sent, in a header, to that base URL
+   corsia-data {fhir}                          saved for a later version; nothing is read from it yet */
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+ del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const aiCfg=()=>{const c=store.get('corsia-ai');return c&&CorsiaAI.provider(c.provider)&&c.model&&CorsiaAI.normBase(c.base)?c:null};
+const dataCfg=()=>{const d=store.get('corsia-data');return d&&d.fhir?d:null};
+const provName=c=>(CorsiaAI.provider(c.provider)||{}).name||c.provider;
+
+/* ───────── roles: each sees only their part of the navigation ───────── */
+const ROLES={
+ doctor:{label:'Doctor',nav:['summary','patient','ward','labs','chat','analytics','apps','agents','run','reader']},
+ nurse:{label:'Nurse',nav:['summary','patient','ward','labs','chat','apps','agents','reader']},
+ pharmacist:{label:'Pharmacist',nav:['patient','labs','chat','apps','agents','reader']},
+ director:{label:'Director',nav:['analytics','apps','chat']}
+};
+let role=(()=>{const r=store.get('corsia-role');return ROLES[r]?r:'doctor'})();
+const NAV=[
+ {id:'summary',label:'Summary',icon:'summary'},
+ {id:'patient',label:'Patients',icon:'user'},
+ {id:'ward',label:'Ward board',icon:'grid'},
+ {id:'labs',label:'Results',icon:'flask'},
+ {id:'chat',label:'Chat',icon:'chat'},
+ {id:'analytics',label:'Analytics',icon:'chart'},
+ {id:'apps',label:'Connected apps',icon:'plug'},
+ {id:'agents',label:'Agents',icon:'bot',group:'AI agents'},
+ {id:'run',label:'Agent at work',icon:'cursor'},
+ {id:'reader',label:'Results reader',icon:'doc'}
+];
+function renderNav(){const allow=ROLES[role].nav;let h='';
+  NAV.filter(n=>allow.includes(n.id)).forEach(n=>{if(n.group)h+=`<div class="navlabel">${n.group}</div>`;h+=`<button class="nav" data-go="${n.id}">${ic(n.icon)}${n.label}</button>`});
+  $('#nav').innerHTML=h;$('#mesub').textContent=ROLES[role].label;markNav()}
+function markNav(){document.querySelectorAll('#nav .nav').forEach(b=>b.dataset.go===cur?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
+
+/* ───────── empty states ───────── */
+const toSettings=(label='Open Settings',sec='data',pri=true)=>`<button class="btn${pri?' pri':''}" data-settings="${sec}">${ic('sliders',16)}${label}</button>`;
+const hero=(h,p,acts='')=>`<section class="hero"><div><h2>${h}</h2><p>${p}</p></div>${acts?`<div class="acts">${acts}</div>`:''}</section>`;
+const empty=o=>`<section class="card empty" aria-labelledby="eh-${o.id}"><span class="eo">${ic(o.icon,26)}</span><h2 id="eh-${o.id}">${o.title}</h2><p>${o.text}</p>
+ ${o.list?`<ul class="elist">${o.list.map(x=>`<li>${ic('check',14)}<span>${x}</span></li>`).join('')}</ul>`:''}${o.acts?`<div class="acts">${o.acts}</div>`:''}</section>`;
+const NOSRC='Connect your hospital system in Settings → Data source.';
+
+/* ───────── views ───────── */
+const V={};
+V.summary=()=>{const a=aiCfg(),d=dataCfg();
+ return hero('Welcome to Corsia','A workspace for hospital staff. AI suggests, people decide.')+
+ `<div class="grid" style="margin-top:18px">
+  <article class="card"><header class="ch"><span class="cat"><span style="color:var(--accent-ink);display:flex">${ic('spark',17)}</span>AI provider</span><span class="time">${a?'Saved':'Not set up'}</span></header>
+   <p class="cardp">${a?`${esc(provName(a))} · <code>${esc(a.model)}</code>. Chat and Ask Corsia use it.`:'Add an API key from any AI provider to use the chat. It takes a minute.'}</p>
+   <div class="acts">${a?`<button class="btn pri" data-go="chat">${ic('chat',16)}Open chat</button>${toSettings('Change','ai',false)}`:toSettings('Set up AI','ai')}</div></article>
+  <article class="card"><header class="ch"><span class="cat"><span style="color:var(--teal-ink);display:flex">${ic('db',17)}</span>Data source</span><span class="time">${d?'Address saved':'Not set up'}</span></header>
+   <p class="cardp">${d?'Your FHIR server address is saved. Reading from it arrives in a later version, so nothing is loaded yet.':'Patients, results and alerts come from your hospital system. Nothing is connected yet.'}</p>
+   <div class="acts">${toSettings(d?'Change':'Add data source','data',!d)}</div></article>
+ </div>
+ ${empty({id:'summary',icon:'summary',title:'Nothing needs you yet',text:'When your hospital system is connected, this page will show what needs you now:',
+  list:['Patients in your care who are getting worse','New results to review','AI drafts waiting for your decision'],acts:toSettings('Connect a data source')})}`};
+V.patient=()=>hero('Patients','The chart for each patient in your care: vitals, results, medicines and notes.')+
+ empty({id:'patient',icon:'user',title:'No patients yet',text:NOSRC,acts:toSettings()});
+V.ward=()=>hero('Ward board','Every bed on your ward and how each patient is doing, at a glance.')+
+ empty({id:'ward',icon:'grid',title:'No patients yet',text:NOSRC+' Beds and early-warning scores will appear here.',acts:toSettings()});
+V.labs=()=>hero('Results','New lab results for your patients, with flags from lab rules and trends over time.')+
+ empty({id:'labs',icon:'flask',title:'No results yet',text:'Lab results will appear here once your hospital system is connected in Settings → Data source.',acts:toSettings()});
+V.analytics=()=>hero('Analytics','Hospital totals only, never patient-level data.')+
+ empty({id:'analytics',icon:'chart',title:'No figures yet',text:'Totals such as bed occupancy and waiting times will appear here once a data source is connected. Corsia shows no numbers until it has real ones.',acts:toSettings()});
+V.apps=()=>{const a=aiCfg(),d=dataCfg();
+ return hero('Connected apps','The hospital programs Corsia reads from, and the AI provider it uses.')+
+ `<div class="card" style="margin-top:18px"><div class="rows">
+  <div class="row"><span style="color:var(--accent-ink);display:flex">${ic('spark',18)}</span><span class="grow">AI provider<small>${a?`${esc(provName(a))} · ${esc(a.model)}`:'Not set up'}</small></span>${a?'<span class="chip ok"><span class="d"></span>Saved</span>':'<span class="chip">Not set up</span>'}${toSettings(a?'Change':'Set up','ai',false)}</div>
+  <div class="row"><span style="color:var(--teal-ink);display:flex">${ic('db',18)}</span><span class="grow">FHIR server<small>${d?esc(d.fhir):'No address saved'}</small></span><span class="chip">${d?'Not read yet':'Not set up'}</span>${toSettings(d?'Change':'Set up','data',false)}</div>
+ </div></div>
+ ${empty({id:'apps',icon:'plug',title:'No systems connected',text:'The patient record, lab, imaging and pharmacy systems will be listed here with their status once Corsia can read from them. Reading from FHIR arrives in a later version.',acts:toSettings('Open Settings')})}`};
+V.run=()=>hero('Agent at work','Watch an agent work in another program, step by step, and stop it at any time.')+
+ empty({id:'run',icon:'cursor',title:'No agent runs yet',text:'When an agent prepares work for you in a hospital program, each step it takes will show here. It stops and waits before anything is saved or sent. Agents need a data source first.',acts:toSettings()+`<button class="btn" data-go="agents">${ic('bot',16)}See the agents</button>`});
+V.reader=()=>hero('Results reader','Documents and results read by the AI, then checked by you.')+
+ empty({id:'reader',icon:'doc',title:'No documents to read',text:'New results and letters for your patients will be queued here once your hospital system is connected in Settings → Data source.',acts:toSettings()});
+
+/* ───────── chat with the AI provider ─────────
+   The conversation lives in memory only. Replies are rendered as escaped text with minimal formatting. */
+const chat={msgs:[],busy:false,ctl:null};
+let askFrom=-1;   /* first message shown in the Ask Corsia box */
+const FINE='AI-generated · not checked against any record · you decide';
+function msgHtml(m,i){
+ if(m.role==='user')return `<div class="bub" data-mi="${i}">${esc(m.content)}</div>`;
+ if(m.error)return `<div class="card aiwarn reply" data-mi="${i}" role="alert"><span class="ailbl">${ic('shield',15)}No answer</span><span>${esc(m.error)}</span>${m.partial?`<div class="md">${CorsiaAI.renderText(m.partial)}</div>`:''}<div class="acts">${toSettings('Check Settings','ai',false)}</div></div>`;
+ const pending=m.pending&&!m.content;
+ return `<div class="card ai reply" data-mi="${i}"${m.pending?' aria-busy="true"':''}><span class="ailbl">${ic('spark',15)}Corsia · ${esc(m.model||'')}</span>
+  ${pending?'<div class="typing">Writing <i></i><i></i><i></i></div>':`<div class="md">${CorsiaAI.renderText(m.content)}</div>`}
+  ${m.stopped?'<p class="note" style="margin:0">Stopped before the end.</p>':''}${m.pending?'':`<p class="aifine">${FINE}</p>`}</div>`}
+const logHtml=from=>chat.msgs.map((m,i)=>i>=from?msgHtml(m,i):'').join('');
+function paintMsg(i){const h=msgHtml(chat.msgs[i],i);
+ for(const box of [...document.querySelectorAll('[data-chatlog]')].filter(x=>i>=+x.dataset.chatlog)){const el=box.querySelector(`[data-mi="${i}"]`);
+  if(el)el.outerHTML=h;else{box.querySelector('.chathint')?.remove();box.insertAdjacentHTML('beforeend',h)}
+  const sc=box.matches('.asklog')?box:$('#scroller');if(sc)sc.scrollTop=sc.scrollHeight}}
+function setBusy(on){chat.busy=on;document.querySelectorAll('[data-sendbtn]').forEach(b=>{b.innerHTML=ic(on?'stop':'send',17);b.setAttribute('aria-label',on?'Stop':'Send');b.classList.toggle('stopping',on)})}
+async function ask(q){q=String(q||'').trim();if(!q||chat.busy)return;const cfg=aiCfg();if(!cfg){openSettings('ai');return}
+ chat.msgs.push({role:'user',content:q});paintMsg(chat.msgs.length-1);
+ const history=chat.msgs.filter(m=>!m.error&&!m.pending).map(m=>({role:m.role,content:m.content}));
+ const i=chat.msgs.push({role:'assistant',content:'',pending:true,model:cfg.model})-1;paintMsg(i);
+ const ctl=new AbortController();chat.ctl=ctl;setBusy(true);let raf=0;
+ try{const text=await CorsiaAI.send(cfg,history,{signal:ctl.signal,onDelta:(d,all)=>{chat.msgs[i].content=all;if(!raf)raf=requestAnimationFrame(()=>{raf=0;paintMsg(i)})}});
+  cancelAnimationFrame(raf);chat.msgs[i]={role:'assistant',content:text,model:cfg.model};if(!text.trim())chat.msgs[i]={role:'assistant',error:'The provider sent an empty answer. Try again, or pick another model.'}}
+ catch(e){cancelAnimationFrame(raf);const part=e.partial||chat.msgs[i].content||'';
+  chat.msgs[i]=e.aborted||ctl.signal.aborted?(part?{role:'assistant',content:part,model:cfg.model,stopped:true}:{role:'assistant',error:'Stopped.'}):{role:'assistant',error:e.message,partial:part}}
+ if(chat.ctl===ctl){chat.ctl=null;setBusy(false)}paintMsg(i)}
+function stopChat(){if(chat.ctl)chat.ctl.abort()}
+function newChat(){stopChat();chat.msgs=[];askFrom=-1;if(cur==='chat')go('chat',false);toast('New chat · the old one is gone from this browser')}
+const composer=(id,ph)=>`<form class="composer" data-composer id="${id}" autocomplete="off"><span class="ailbl">${ic('spark',18)}</span><textarea rows="1" placeholder="${esc(ph)}" aria-label="${esc(ph)}"></textarea>
+ <button class="icon-btn sendbtn" data-sendbtn aria-label="${chat.busy?'Stop':'Send'}">${ic(chat.busy?'stop':'send',17)}</button></form>`;
+function bindComposer(f){const ta=f.querySelector('textarea');
+ ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(132,ta.scrollHeight)+'px';f.classList.toggle('multi',ta.scrollHeight>40)});
+ ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();f.requestSubmit()}});
+ f.addEventListener('submit',e=>{e.preventDefault();if(chat.busy){stopChat();return}const q=ta.value.trim();if(!q)return;ta.value='';ta.style.height='auto';f.classList.remove('multi');ask(q)})}
+const HINT=`<p class="chathint note">Ask a general question, for example how a score is calculated or what a guideline usually covers. Corsia cannot see any patient, so don’t type names or other details that identify one.</p>`;
+V.chat=()=>{const cfg=aiCfg();
+ if(!cfg)return hero('Chat','Ask an AI model general questions, with a provider you choose.')+
+  empty({id:'chat',icon:'chat',title:'Choose an AI provider to start',text:'Corsia works with an API key from any AI provider, or with a model running on this computer. Your key stays in this browser.',
+   list:['OpenAI, Anthropic, Google Gemini, Mistral, Groq and more','Ollama or LM Studio on this computer, with no key','Any OpenAI-compatible server, such as vLLM'],acts:toSettings('Open Settings','ai')});
+ return hero('Chat',`Using ${esc(provName(cfg))} · <code>${esc(cfg.model)}</code>. No patient record is connected: answers are general information, not advice about a patient.`,
+  `<button class="btn" data-newchat>${ic('plus',16)}New chat</button>${toSettings('Settings','ai',false)}`)+
+ `<div class="chatlog" data-chatlog="0" aria-live="polite">${chat.msgs.length?logHtml(0):HINT}</div>
+ <div class="dock">${composer('chatform','Ask Corsia a general question')}<p class="note docknote">Messages go to ${esc(provName(cfg))}. Don’t type patient-identifiable information.</p></div>`};
+
+/* ───────── Ask Corsia (Ctrl K): the same conversation, in a box ───────── */
+function openAsk(){const cfg=aiCfg();
+ if(!cfg){openDialog(`<span class="ailbl">${ic('spark',15)}Ask Corsia</span><h2>Choose an AI provider first</h2><p>Ask Corsia answers general questions with an AI provider you choose. Add an API key in Settings, or pick a model running on this computer.</p>
+  <div class="dacts"><button class="btn" data-close>Close</button>${toSettings('Open Settings','ai')}</div>`,'Ask Corsia');return}
+ askFrom=chat.msgs.length;
+ const d=openDialog(`<span class="ailbl">${ic('spark',15)}Ask Corsia · ${esc(provName(cfg))} · ${esc(cfg.model)}</span>
+  <div class="asklog" data-chatlog="${askFrom}" aria-live="polite"></div>${composer('askform','Ask a general question')}
+  <span class="note">No patient record is connected. Don’t type patient-identifiable information. ${FINE}.</span>
+  <div class="dacts"><button class="btn" data-newchat>${ic('plus',16)}New chat</button><button class="btn" data-go="chat">Open in Chat</button><button class="btn" data-close>Close</button></div>`,'Ask Corsia');
+ d.classList.add('cmdk');bindComposer(d.querySelector('[data-composer]'));d.querySelector('textarea').focus()}
+
+/* ───────── Settings ───────── */
+function openSettings(sec='ai'){const saved=store.get('corsia-ai')||{},data=store.get('corsia-data')||{};
+ const pid=CorsiaAI.provider(saved.provider)?saved.provider:'openai';
+ const d=openDialog(`<span class="ailbl">${ic('sliders',15)}Settings</span><h2>Settings</h2>
+  <section class="setsec" aria-labelledby="setAiH"><h3 id="setAiH">${ic('spark',16)}AI provider</h3>
+   <label class="field">Provider<select id="sProv">${CorsiaAI.PROVIDERS.map(p=>`<option value="${p.id}"${p.id===pid?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+   <div class="field" id="sKeyF"><label for="sKey" id="sKeyL">API key</label><div class="keyrow"><input id="sKey" type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Paste your key">
+    <button type="button" class="icon-btn" id="sEye" aria-pressed="false" aria-label="Show key">${ic('eye',17)}</button></div><small class="note" id="sKeyHint"></small></div>
+   <p class="note" id="sNoKey" hidden>No key needed. Corsia talks to the server on this computer.</p>
+   <label class="field">Model<input id="sModel" list="sModels" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Pick after Check"><datalist id="sModels"></datalist></label>
+   <div class="setrow"><button type="button" class="btn" id="sCheck">${ic('check',16)}Check &amp; load models</button><span id="sStatus" class="setstat" role="status" aria-live="polite"></span></div>
+   <details class="setadv" id="sAdv"><summary>${ic('chevd',14)}Advanced</summary><label class="field">Base URL<input id="sBase" type="url" spellcheck="false" autocapitalize="off" placeholder="https://your-server/v1"></label></details>
+   <p class="note setkeep">${ic('lock',13)}Your key stays in this browser. It is sent only to the provider you picked.</p>
+  </section>
+  <section class="setsec" id="setData" aria-labelledby="setDataH"><h3 id="setDataH">${ic('db',16)}Data source</h3>
+   <label class="field">FHIR server base URL<input id="sFhir" type="url" spellcheck="false" autocapitalize="off" placeholder="https://fhir.example.org/r4" value="${esc(data.fhir||'')}"></label>
+   <p class="note">Reading from FHIR arrives in a later version. Nothing is loaded yet.</p>
+  </section>
+  <span id="sErr" role="alert" class="seterr"></span>
+  <div class="dacts"><button class="btn danger" id="sRemove"${saved.provider?'':' disabled'}>Remove key</button><span style="flex:1"></span><button class="btn" data-close>Cancel</button><button class="btn pri" id="sSave">Save</button></div>`,'Settings');
+ d.classList.add('settings');
+ const el=id=>d.querySelector('#'+id),prov=el('sProv'),key=el('sKey'),model=el('sModel'),base=el('sBase'),stat=el('sStatus'),adv=el('sAdv'),list=el('sModels');
+ let checkCtl=null;
+ const status=(t,kind='')=>{stat.textContent=t;stat.className='setstat '+kind};
+ function fill(id,useSaved){const p=CorsiaAI.provider(id);const s=useSaved&&saved.provider===id;
+  key.value=s?saved.key||'':'';model.value=s?saved.model||'':(p.model||'');base.value=s?saved.base||p.base:p.base;list.innerHTML='';status('');shape()}
+ function shape(){const p=CorsiaAI.provider(prov.value);
+  el('sKeyF').hidden=!!p.noKey;el('sNoKey').hidden=!p.noKey;el('sKeyL').textContent=p.optKey?'API key (optional)':'API key';
+  el('sKeyHint').innerHTML=p.keys?`Get a key at <a href="${esc(p.keys)}" target="_blank" rel="noopener noreferrer">${esc(p.keys.replace(/^https:\/\//,''))}</a>`:p.optKey?'Only if your server asks for one.':'';
+  adv.classList.toggle('always',p.id==='custom');if(p.id==='custom')adv.open=true}
+ const form=()=>({provider:prov.value,key:CorsiaAI.provider(prov.value).noKey?'':key.value.trim(),model:model.value.trim(),base:base.value.trim()});
+ d.addEventListener('input',()=>{el('sErr').textContent=''});
+ prov.addEventListener('change',()=>{if(checkCtl)checkCtl.abort();fill(prov.value,true)});
+ el('sEye').addEventListener('click',e=>{const b=e.currentTarget,on=key.type==='password';key.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Hide key':'Show key');b.innerHTML=ic(on?'eyeoff':'eye',17)});
+ el('sCheck').addEventListener('click',async()=>{const c=form();if(!CorsiaAI.normBase(c.base)){status('Enter a base URL that starts with http:// or https:// under Advanced.','bad');adv.open=true;base.focus();return}
+  const p=CorsiaAI.provider(c.provider);if(!p.noKey&&!p.optKey&&!c.key){status('Paste your API key first.','bad');key.focus();return}
+  if(checkCtl)checkCtl.abort();const ctl=checkCtl=new AbortController();status('Checking…');
+  try{const ids=await CorsiaAI.listModels(c,{signal:ctl.signal});if(ctl!==checkCtl)return;
+   list.innerHTML=ids.map(m=>`<option value="${esc(m)}"></option>`).join('');
+   if(!ids.length)status('Connected, but the server listed no models. Type the model name.','ok');
+   else{if(!model.value&&ids.length===1)model.value=ids[0];status(`Connected. ${ids.length} model${ids.length>1?'s':''} loaded: pick one in Model.`,'ok')}}
+  catch(e){if(ctl===checkCtl&&!ctl.signal.aborted)status(e.message,'bad')}});
+ el('sSave').addEventListener('click',()=>{const c=form(),p=CorsiaAI.provider(c.provider),err=el('sErr');err.textContent='';
+  if(!CorsiaAI.normBase(c.base)){err.textContent='Enter a base URL that starts with http:// or https://.';adv.open=true;base.focus();return}
+  if(!p.noKey&&!p.optKey&&!c.key){err.textContent='Paste your API key, or choose Ollama or LM Studio, which need none.';key.focus();return}
+  if(!c.model){err.textContent='Choose a model: press Check & load models, or type its name.';model.focus();return}
+  const f=el('sFhir').value.trim();if(f&&!CorsiaAI.normBase(f)){err.textContent='The FHIR address must start with http:// or https://.';el('sFhir').focus();return}
+  c.base=CorsiaAI.normBase(c.base);if(!store.set('corsia-ai',c)){err.textContent='This browser would not save the settings (storage is blocked or full).';return}
+  f?store.set('corsia-data',{fhir:CorsiaAI.normBase(f)}):store.del('corsia-data');
+  if(checkCtl)checkCtl.abort();closeDialog();go(cur,false);toast('Settings saved in this browser')});
+ el('sRemove').addEventListener('click',()=>{stopChat();store.del('corsia-ai');key.value='';el('sRemove').disabled=true;status('Key removed from this browser.','ok');go(cur,false)});
+ fill(pid,true);
+ if(sec==='data'){el('setData').scrollIntoView({block:'nearest'});el('sFhir').focus()}else prov.focus()}
+
+/* ───────── router ───────── */
+const TITLES={summary:'Summary',patient:'Patients',ward:'Ward board',labs:'Results',analytics:'Analytics',chat:'Chat',apps:'Connected apps',agents:'AI agents',run:'Agent at work',reader:'Results reader'};
+const HOOKS={};
+/* @@AGENT_JS@@ */
+
+let cur='summary';
+function go(v,push=true){const allow=ROLES[role].nav;if(!allow.includes(v))v=allow[0];tip(null);closePop(false);if(push&&dlg)closeDialog(false);const same=v===cur;cur=v;for(const k in C)delete C[k];
+  for(const el of specs.keys())ro.unobserve(el);specs.clear();
+  $('#view').innerHTML=V[v]();$('#title').textContent=TITLES[v];
+  document.querySelectorAll('#view [data-c]').forEach(el=>mount(el,C[el.dataset.c]));
+  markNav();$('#side').classList.remove('open');
+  if(push&&location.hash!=='#'+v)history.replaceState(null,'','#'+v);
+  const f=$('#chatform');if(f)bindComposer(f);
+  if(!same||v!=='chat')$('#scroller').scrollTop=v==='chat'?$('#scroller').scrollHeight:0;
+  if(HOOKS[v])HOOKS[v]()}
+
+/* ───────── pop-ups: menus, tooltip, dialog, toast ───────── */
+let pop=null,opener=null;
+function closePop(back=true){if(!pop)return;const el=pop;pop=null;if(opener)opener.setAttribute('aria-expanded','false');el.classList.add('leaving');setTimeout(()=>el.remove(),210);if(back&&opener)opener.focus();opener=null}
+function openPop(html,anchor,opts={}){closePop(false);const el=document.createElement('div');el.className='pop '+(opts.cls||'menu');el.setAttribute('role',opts.role||'menu');if(opts.label)el.setAttribute('aria-label',opts.label);
+ if(opts.width)el.style.width=opts.width;el.innerHTML=html;document.body.append(el);pop=el;opener=anchor;if(anchor.hasAttribute('aria-expanded'))anchor.setAttribute('aria-expanded','true');const r=anchor.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
+ let x=opts.alignRight?r.right-w:r.left,y=r.bottom+8,ox=opts.alignRight?'100%':'0%',oy='0%';
+ if(y+h>innerHeight-12){y=r.top-h-8;oy='100%'}x=Math.max(12,Math.min(innerWidth-w-12,x));y=Math.max(12,y);
+ el.style.left=x+'px';el.style.top=y+'px';el.style.transformOrigin=`${ox} ${oy}`;
+ const items=[...el.querySelectorAll('.mi')];if(items[0]&&!opts.noFocus)items[0].focus({preventScroll:true});
+ el.addEventListener('keydown',e=>{const i=items.indexOf(document.activeElement);if(e.key==='ArrowDown'&&items.length){e.preventDefault();items[(i+1)%items.length].focus()}else if(e.key==='ArrowUp'&&items.length){e.preventDefault();items[(i-1+items.length)%items.length].focus()}else if(e.key==='Escape'){closePop()}else if(e.key==='Tab'){closePop()}});
+ return el}
+const mi=(label,act,o={})=>`<button class="mi ${o.cls||''}" role="${o.role||'menuitem'}" ${o.checked!==undefined?`aria-checked="${o.checked}"`:''} data-act="${act}">${o.icon?ic(o.icon,16):''}${label}${o.kbd?`<kbd>${o.kbd}</kbd>`:''}${o.checked!==undefined?`<span class="ck">${ic('check',16)}</span>`:''}</button>`;
+
+let tipEl=null;
+function tip(html,x,y){if(!html){if(tipEl){tipEl.remove();tipEl=null}return}
+ if(!tipEl){tipEl=document.createElement('div');tipEl.className='pop tip';tipEl.setAttribute('role','tooltip');document.body.append(tipEl)}
+ tipEl.innerHTML=html;const w=tipEl.offsetWidth,h=tipEl.offsetHeight;tipEl.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tipEl.style.top=Math.max(8,y-h-14)+'px';tipEl.style.transformOrigin='50% 100%'}
+
+let toastT=0;
+function toast(msg){document.querySelectorAll('.toast').forEach(t=>t.remove());const el=document.createElement('div');el.className='pop toast';el.setAttribute('role','status');el.textContent=msg;document.body.append(el);
+ clearTimeout(toastT);toastT=setTimeout(()=>{el.classList.add('leaving');setTimeout(()=>el.remove(),210)},2800)}
+
+let dlg=null,dlgOpener=null;
+const FOCUSABLE='button:not([disabled]),input:not([disabled]),select,textarea,summary,a[href]';
+function openDialog(html,label){const prev=document.activeElement;const inside=prev&&prev.closest&&prev.closest('.dialog');closeDialog(false);dlgOpener=inside?dlgOpener:prev;const sc=document.createElement('div');sc.className='scrim';
+ const d=document.createElement('div');d.className='pop dialog';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-label',label);d.innerHTML=html;
+ document.body.append(sc,d);dlg={sc,d};sc.addEventListener('click',()=>closeDialog());
+ (d.querySelector('input,textarea')||d.querySelector('button'))?.focus();
+ d.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeDialog();return}
+  if(e.key==='Tab'){const f=[...d.querySelectorAll(FOCUSABLE)].filter(x=>x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];
+   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+ return d}
+function closeDialog(back=true){if(!dlg)return;const {sc,d}=dlg;dlg=null;sc.classList.add('leaving');d.classList.add('leaving');setTimeout(()=>{sc.remove();d.remove()},210);if(back&&dlgOpener&&dlgOpener.isConnected)dlgOpener.focus()}
+
+function howDialog(){openDialog(`<span class="ailbl">${ic('scale',15)}How decisions work</span><h2>The AI suggests. People decide.</h2>
+  <ol class="how">
+   <li><span class="hi">${ic('eye',16)}</span><span><b>It reads only what you may see</b>Once a hospital system is connected, Corsia reads only what the signed-in person is allowed to see. In this version nothing is connected, so it reads no patient data at all.</span></li>
+   <li><span class="hi">${ic('gauge',16)}</span><span><b>Rules calculate, not the AI</b>Early-warning scores, dose checks and critical results are meant to come from versioned rules that keep working when the AI is down. None are running yet, because there is no data.</span></li>
+   <li><span class="hi">${ic('spark',16)}</span><span><b>The AI answers and drafts</b>Every AI answer is marked as AI-generated and not checked against any record. Today the chat gives general information from the model you chose. It cannot see any patient and is told never to invent one.</span></li>
+   <li><span class="hi">${ic('check',16)}</span><span><b>People decide</b>Nothing the AI writes is saved, sent or ordered by itself. A qualified person reads it, checks it and decides.</span></li>
+   <li><span class="hi">${ic('flag',16)}</span><span><b>Gaps are said out loud</b>When data is missing, Corsia says what it could not assess. It never takes missing data to mean that all is well.</span></li>
+   <li><span class="hi">${ic('shield',16)}</span><span><b>The AI can be wrong</b>Models make mistakes and can sound sure when they are not. Check anything important against a trusted source.</span></li>
+   <li><span class="hi">${ic('lock',16)}</span><span><b>Your key and your questions</b>Your API key stays in this browser. What you type in the chat goes to the AI provider you picked, under that provider’s terms. Don’t type patient-identifiable information.</span></li></ol>
+  <span class="note">Corsia supports clinical decisions; it does not make them. This version is not for clinical use.</span>
+  <div class="dacts"><button class="btn pri" data-close>Close</button></div>`,'How decisions work')}
+
+/* ───────── events ───────── */
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-go]');
+ if(pop&&t&&t===opener){closePop();return}
+ if(pop&&!e.target.closest('.pop'))closePop(false);
+ if(!t)return;
+ if(t.dataset.go){go(t.dataset.go);return}
+ if(t.dataset.settings){closePop(false);openSettings(t.dataset.settings);return}
+ if(t.hasAttribute('data-newchat')){newChat();if(dlg&&$('.dialog [data-chatlog]')){closeDialog(false);openAsk()}return}
+ if(t.hasAttribute('data-howdec')){howDialog();return}
+ if(t.hasAttribute('data-close')){closeDialog();return}
+ if(t.id==='askbtn'){openAsk();return}
+ if(t.id==='me'){openPop(`<div class="mhead">Role</div>${Object.entries(ROLES).map(([k,r])=>mi(r.label,'role-'+k,{role:'menuitemradio',checked:role===k})).join('')}
+  <div class="msep"></div><div class="mhead">Appearance</div>${[['system','Match system'],['light','Light'],['dark','Dark']].map(([k,l])=>mi(l,'theme-'+k,{role:'menuitemradio',checked:themePref===k,icon:k==='system'?'auto':k==='light'?'sun':'moon'})).join('')}
+  <div class="msep"></div><div class="mhead">Test the glass over</div>${[['mist','Landscape'],['stripes','Bright stripes'],['text','Printed text']].map(([k,l])=>mi(l,'ground-'+k,{role:'menuitemradio',checked:(document.body.dataset.ground||'mist')===k})).join('')}
+  <div class="msep"></div>${mi('Reduce transparency','solid',{role:'menuitemcheckbox',checked:document.documentElement.hasAttribute('data-solid')})}
+  <div class="msep"></div>${mi('Settings…','settings',{icon:'sliders'})}${mi('How decisions work','howdec',{icon:'scale'})}`,t,{label:'Account and display'});
+  const p=pop,r=t.getBoundingClientRect();p.style.top=Math.max(12,r.top-p.offsetHeight-8)+'px';p.style.transformOrigin='0 100%';return}
+ if(t.id==='bell'){openPop(`<div class="mhead">Alerts · raised by rules</div><div class="mhead" style="font-weight:400;white-space:normal;padding-top:0">No alerts. Rules-based alerts appear here once a data source is connected.</div>
+  <div class="msep"></div>${mi('Settings → Data source','settings-data',{icon:'db'})}`,t,{alignRight:true,label:'Alerts',width:'320px'});return}
+ if(t.id==='menuBtn'){const o=$('#side').classList.toggle('open');t.setAttribute('aria-expanded',o);return}
+ const a=t.dataset.act;if(!a)return;closePop();
+ if(a.startsWith('role-')){role=a.slice(5);store.set('corsia-role',role);renderNav();go(ROLES[role].nav.includes(cur)?cur:ROLES[role].nav[0]);toast(`Role: ${ROLES[role].label} · navigation only`)}
+ else if(a.startsWith('ground-')){const g=a.slice(7);g==='mist'?delete document.body.dataset.ground:document.body.dataset.ground=g}
+ else if(a==='solid'){document.documentElement.toggleAttribute('data-solid')}
+ else if(a==='settings')openSettings('ai');
+ else if(a==='settings-data')openSettings('data');
+ else if(a==='howdec')howDialog();
+ else if(a.startsWith('theme-')){setTheme(a.slice(6));toast(themePref==='system'?`Appearance follows the system · ${document.documentElement.getAttribute('data-theme')==='dark'?'Dark':'Light'} now`:`Appearance: ${themePref==='dark'?'Dark':'Light'}`)}
+});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openAsk();return}if(e.key==='Escape'){if(pop)closePop();else if(dlg)closeDialog();$('#side').classList.remove('open')}});
+$('#scroller').addEventListener('scroll',()=>{tip(null);if(pop)closePop(false)},{passive:true});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim())toast('Nothing to search yet. Connect a data source in Settings → Data source.')});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==cur)go(h,false)});
+$('#barExtra').innerHTML=`<button class="btn aibtn" id="askbtn" aria-haspopup="dialog" aria-label="Ask Corsia (Ctrl K)">${ic('spark',16)}<span class="aitx">Ask Corsia</span><kbd>Ctrl K</kbd></button>`;
+
+/* ───────── appearance: System / Light / Dark ─────────
+   Saved in localStorage "corsia-theme"; System follows prefers-color-scheme live. ?theme= wins for the page and is not saved. */
+const mqDark=matchMedia('(prefers-color-scheme: dark)');
+let themePref=document.documentElement.getAttribute('data-theme-pref')||'system';
+function applyTheme(){const d=document.documentElement,t=themePref==='system'?(mqDark.matches?'dark':'light'):themePref;
+ d.setAttribute('data-theme-pref',themePref);if(d.getAttribute('data-theme')===t)return;d.setAttribute('data-theme',t);
+ specs.forEach((_,el)=>{if(el.isConnected)draw(el)});document.dispatchEvent(new CustomEvent('corsia:theme',{detail:t}))}
+function setTheme(p){themePref=p;try{p==='system'?localStorage.removeItem('corsia-theme'):localStorage.setItem('corsia-theme',p)}catch(e){}applyTheme()}
+mqDark.addEventListener('change',()=>{if(themePref==='system')applyTheme()});
+
+/* ?solid=1 turns on Reduce transparency for this load (?theme= is read in <head>) */
+if(new URLSearchParams(location.search).get('solid'))document.documentElement.setAttribute('data-solid','');
+renderNav();go(V[location.hash.slice(1)]?location.hash.slice(1):ROLES[role].nav[0],false);
+}
+</script>
+</body>
+</html>
